@@ -245,3 +245,14 @@ vim.opt.langmap = vim.fn.join({
 }, ",")
 
 require("langmapper").map("i", "jj", "<Esc>")
+
+-- ============================================================================
+-- Keymap cheatsheet
+-- ============================================================================
+
+require("config.keymap_cheatsheet").setup()
+
+map("n", "<leader>/", function()
+  require("config.keymap_cheatsheet").open()
+end, opts("Open keymap cheatsheet"))
+

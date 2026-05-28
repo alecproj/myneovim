@@ -39,7 +39,7 @@ return {
       { "<leader>w", desc = "Save file", icon = "󰆓" },
       { "<leader>q", desc = "Quit window", icon = "󰗼" },
       { "<leader>h", desc = "Clear search highlight", icon = "󰎟" },
-      { "<leader>?", desc = "Keymap cheatsheet", icon = "󰋖" },
+      { "<leader>/", desc = "Keymap cheatsheet", icon = "󰋖" },
 
       { "g", group = "Go to", icon = "󰁔" },
       { "[", group = "Previous", icon = "󰒮" },
