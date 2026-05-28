@@ -1,164 +1,261 @@
--- LSP
-vim.keymap.set("n", "<leader>ld", vim.diagnostic.setloclist)
-vim.keymap.set("n", "<leader>lD", vim.diagnostic.open_float)
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev)
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next)
+-- Keymaps
+--
+-- Goals:
+-- - keep built-in Vim motions/operators intact;
+-- - group plugin actions under <leader>;
+-- - add desc everywhere for which-key;
+-- - keep Leap on s/S as an explicit exception.
 
--- Use LspAttach autocommand to only map the following keys
--- after the language server attaches to the current buffer
+local map = vim.keymap.set
+
+local function opts(desc, extra)
+  return vim.tbl_extend("force", {
+    noremap = true,
+    silent = true,
+    desc = desc,
+  }, extra or {})
+end
+
+local function cmd(command)
+  return "<cmd>" .. command .. "<CR>"
+end
+
+-- ============================================================================
+-- Core
+-- ============================================================================
+
+map("n", "<leader>w", cmd("w"), opts("Save file"))
+map("n", "<leader>q", cmd("q"), opts("Quit window"))
+map("n", "<leader>wq", cmd("wq"), opts("Save and quit"))
+map("n", "<leader>h", cmd("nohlsearch"), opts("Clear search highlight"))
+
+map("i", "jj", "<Esc>", opts("Exit insert mode"))
+
+-- Clipboard
+map("v", "<leader>y", '"+y', opts("Yank to system clipboard"))
+map("n", "<leader>p", '"+p', opts("Paste from system clipboard"))
+
+-- ============================================================================
+-- LSP / Diagnostics
+-- ============================================================================
+
+map("n", "<leader>ld", vim.diagnostic.setloclist, opts("Diagnostics to location list"))
+map("n", "<leader>lD", vim.diagnostic.open_float, opts("Open diagnostic float"))
+
+map("n", "[d", function()
+  vim.diagnostic.jump({ count = -1, float = true })
+end, opts("Previous diagnostic"))
+
+map("n", "]d", function()
+  vim.diagnostic.jump({ count = 1, float = true })
+end, opts("Next diagnostic"))
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspConfig", {}),
   callback = function(ev)
-    -- Enable completion triggered by <c-x><c-o>
     vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
 
-    local opts = { buffer = ev.buf }
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
-    vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
-    -- vim.keymap
-    --     .set('n', '<Leader>sa', vim.lsp.buf.add_workspace_folder, opts)
-    -- vim.keymap.set('n', '<Leader>sr', vim.lsp.buf.remove_workspace_folder,
-    --                opts)
-    -- vim.keymap.set('n', '<Leader>sl', function()
-    --     print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
-    -- end, opts)
-    -- vim.keymap.set('n', '<Leader>D', vim.lsp.buf.type_definition, opts)
-    vim.keymap.set("n", "<Leader>lr", vim.lsp.buf.rename, opts)
-    vim.keymap.set({ "n", "v" }, "<Leader>la", vim.lsp.buf.code_action, opts)
-    -- vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
-    vim.keymap.set("n", "<Leader>lf", function()
+    local lsp_opts = function(desc)
+      return opts(desc, { buffer = ev.buf })
+    end
+
+    map("n", "gD", vim.lsp.buf.declaration, lsp_opts("Go to declaration"))
+    map("n", "K", vim.lsp.buf.hover, lsp_opts("Hover documentation"))
+    map("n", "gi", vim.lsp.buf.implementation, lsp_opts("Go to implementation"))
+    map("n", "<C-k>", vim.lsp.buf.signature_help, lsp_opts("Signature help"))
+
+    map("n", "<leader>ln", vim.lsp.buf.rename, lsp_opts("Rename symbol"))
+    map({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, lsp_opts("Code action"))
+    map("n", "<leader>lf", function()
       vim.lsp.buf.format({ async = true })
-    end, opts)
+    end, lsp_opts("Format buffer"))
   end,
 })
 
--- Neotree
-vim.keymap.set("n", "<leader>nf", "<Cmd>Neotree float<CR>")
-vim.keymap.set("n", "<leader>nl", "<Cmd>Neotree toggle left<CR>")
+-- ============================================================================
+-- Files / Search / Telescope
+-- ============================================================================
 
--- Telescope
 local builtin = require("telescope.builtin")
-vim.keymap.set("n", "<leader>ff", builtin.find_files, {})
-vim.keymap.set("n", "<leader>fg", builtin.live_grep, {})
-vim.keymap.set("n", "<leader>fb", builtin.buffers, {})
-vim.keymap.set("n", "<leader>fh", builtin.help_tags, {})
-vim.keymap.set("n", "<leader>fw", builtin.grep_string, {})
 
-vim.keymap.set("n", "<leader>ls", builtin.lsp_document_symbols, {})
-vim.keymap.set("n", "gd", builtin.lsp_definitions, { noremap = true, silent = true })
-vim.keymap.set("n", "<leader>gr", builtin.lsp_references, { noremap = true, silent = true })
+map("n", "<leader>ff", builtin.find_files, opts("Find files"))
+map("n", "<leader>fg", builtin.live_grep, opts("Live grep"))
+map("n", "<leader>fw", builtin.grep_string, opts("Grep word under cursor"))
+map("n", "<leader>fb", builtin.buffers, opts("Find buffers"))
+map("n", "<leader>fh", builtin.help_tags, opts("Help tags"))
+map("n", "<leader>fs", builtin.lsp_document_symbols, opts("Document symbols"))
 
--- Bufferline
-vim.keymap.set("n", "<leader>x", "<Cmd>BufferLinePickClose<CR>")
-vim.keymap.set("n", "<leader>X", "<Cmd>BufferLineCloseRight<CR>")
-vim.keymap.set("n", "<Tab>", "<Cmd>BufferLineCycleNext<CR>")
-vim.keymap.set("n", "<S-Tab>", "<Cmd>BufferLineCyclePrev<CR>")
-vim.keymap.set("n", "<leader>bs", "<Cmd>BufferLineSortByTabs<CR>")
+map("n", "gd", builtin.lsp_definitions, opts("Go to definition"))
+map("n", "gr", builtin.lsp_references, opts("Go to references"))
 
--- Clipboard
-vim.keymap.set("v", "<C-c>", '"+y<CR>')
-vim.keymap.set("n", "<C-v>", '"+p<CR>')
+-- Neo-tree
+map("n", "<leader>fe", cmd("Neotree float"), opts("Neo-tree float"))
+map("n", "<leader>fE", cmd("Neotree toggle left"), opts("Neo-tree left"))
 
--- Terminal
-vim.keymap.set("n", "<leader>tf", ":ToggleTerm direction=float<CR>")
-vim.keymap.set("n", "<leader>th", ":ToggleTerm direction=horizontal<CR>")
+-- ============================================================================
+-- Buffers
+-- ============================================================================
 
+map("n", "<Tab>", cmd("BufferLineCycleNext"), opts("Next buffer"))
+map("n", "<S-Tab>", cmd("BufferLineCyclePrev"), opts("Previous buffer"))
+
+map("n", "<leader>bb", builtin.buffers, opts("Find buffers"))
+map("n", "<leader>bc", cmd("BufferLinePickClose"), opts("Pick buffer to close"))
+map("n", "<leader>bC", cmd("BufferLineCloseRight"), opts("Close buffers to the right"))
+map("n", "<leader>bn", cmd("BufferLineCycleNext"), opts("Next buffer"))
+map("n", "<leader>bp", cmd("BufferLineCyclePrev"), opts("Previous buffer"))
+map("n", "<leader>bs", cmd("BufferLineSortByTabs"), opts("Sort buffers by tabs"))
+
+-- ============================================================================
+-- Terminal / Tasks
+-- ============================================================================
+
+map("n", "<leader>tf", cmd("ToggleTerm direction=float"), opts("Toggle terminal float"))
+map("n", "<leader>th", cmd("ToggleTerm direction=horizontal"), opts("Toggle terminal horizontal"))
+
+map("n", "<leader>to", cmd("CompilerOpen"), opts("Compiler open"))
+map("n", "<leader>tr", cmd("CompilerRedo"), opts("Compiler redo"))
+map("n", "<leader>tt", cmd("CompilerToggleResults"), opts("Compiler results"))
+
+-- ============================================================================
 -- Leap
-vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap-forward)")
-vim.keymap.set({ "n", "x", "o" }, "S", "<Plug>(leap-backward)")
-vim.keymap.set({ "n", "x", "o" }, "gs", "<Plug>(leap-from-window)")
+-- ============================================================================
 
--- VimTex
-vim.keymap.set("n", "<localleader>ls", "<plug>(vimtex-stop)")
-vim.keymap.set("n", "<localleader>lS", "<plug>(vimtex-stop-all)")
-vim.keymap.set("n", "<localleader>lk", "<plug>(vimtex-compile-ss)")
+map({ "n", "x", "o" }, "s", "<Plug>(leap-forward)", opts("Leap forward"))
+map({ "n", "x", "o" }, "S", "<Plug>(leap-backward)", opts("Leap backward"))
+map({ "n", "x", "o" }, "gs", "<Plug>(leap-from-window)", opts("Leap from window"))
 
--- Compiler
-vim.api.nvim_set_keymap("n", "<F6>", "<cmd>CompilerOpen<cr>", { noremap = true, silent = true })
--- Redo last selected option
-vim.api.nvim_set_keymap("n", "<F7>", "<cmd>CompilerStop<cr>", { noremap = true, silent = true })
--- Toggle compiler results
-vim.api.nvim_set_keymap("n", "<C-Space>", "<cmd>CompilerToggleResults<cr>", { noremap = true, silent = true })
+-- ============================================================================
+-- LaTeX / VimTeX
+-- ============================================================================
 
--- Debugger
--- vim.keymap.set('n', 'B', '<cmd>DapToggleBreakpoint<CR>')
--- vim.keymap.set('n', 'D', '<cmd>DapContinue<CR>')
--- vim.keymap.set('n', 'T', '<cmd>DapTerminate<CR>')
--- vim.keymap.set('n', '<C-n>', '<cmd>DapStepOver<CR>')
--- vim.keymap.set('n', '<C-i>', '<cmd>DapStepInto<CR>')
+map("n", "<leader>xs", "<Plug>(vimtex-stop)", opts("VimTeX stop"))
+map("n", "<leader>xS", "<Plug>(vimtex-stop-all)", opts("VimTeX stop all"))
+map("n", "<leader>xk", "<Plug>(vimtex-compile-ss)", opts("VimTeX compile single-shot"))
 
-vim.keymap.set("n", "D", function()
+-- ============================================================================
+-- Debug / DAP
+-- ============================================================================
+
+-- Fast debug keys: no <leader> for step actions.
+map("n", "<F5>", function()
   require("dap").continue()
-end)
-vim.keymap.set("n", "<C-n>", function()
-  require("dap").step_over()
-end)
-vim.keymap.set("n", "<C-s>", function()
-  require("dap").step_into()
-end)
--- vim.keymap.set("n", "<C>", function() require("dap").step_out() end)
-vim.keymap.set("n", "B", function()
+end, opts("DAP continue"))
+
+map("n", "<F9>", function()
   require("dap").toggle_breakpoint()
-end)
-vim.keymap.set("n", "T", "<cmd>DapTerminate<CR>")
+end, opts("DAP toggle breakpoint"))
 
--- GitSigns
-vim.keymap.set("n", "gn", "<cmd>Gitsigns next_hunk<CR>")
-vim.keymap.set("n", "gp", "<cmd>Gitsigns prev_hunk<CR>")
-vim.keymap.set("n", "gb", "<cmd>Gitsigns blame_line<CR>")
-vim.keymap.set("n", "gr", "<cmd>Gitsigns reset_hunk<CR>")
-vim.keymap.set("n", "<leader>d", "<cmd>Gitsigns preview_hunk<CR>")
+map("n", "<F10>", function()
+  require("dap").step_over()
+end, opts("DAP step over"))
 
--- Other
-vim.keymap.set("n", "<leader>w", ":w<CR>")
-vim.keymap.set("n", "<leader>q", ":q<CR>")
-vim.keymap.set("n", "<leader>wq", ":wq<CR>")
-vim.keymap.set("i", "jj", "<Esc>")
-vim.keymap.set("n", "<leader>h", ":nohlsearch<CR>")
+map("n", "<F11>", function()
+  require("dap").step_into()
+end, opts("DAP step into"))
 
+map("n", "<F12>", function()
+  require("dap").step_out()
+end, opts("DAP step out"))
+
+map("n", "<leader>dt", function()
+  require("dap").terminate()
+end, opts("DAP terminate"))
+
+map("n", "<leader>dT", cmd("DapTerminateAll"), opts("DAP terminate all"))
+
+-- Optional leader aliases for discoverability.
+map("n", "<leader>dc", function()
+  require("dap").continue()
+end, opts("DAP continue"))
+
+map("n", "<leader>db", function()
+  require("dap").toggle_breakpoint()
+end, opts("DAP toggle breakpoint"))
+
+map("n", "<leader>do", function()
+  require("dap").step_over()
+end, opts("DAP step over"))
+
+map("n", "<leader>di", function()
+  require("dap").step_into()
+end, opts("DAP step into"))
+
+map("n", "<leader>dO", function()
+  require("dap").step_out()
+end, opts("DAP step out"))
+
+-- ============================================================================
+-- Git / Gitsigns
+-- ============================================================================
+
+map("n", "<leader>gn", cmd("Gitsigns next_hunk"), opts("Next git hunk"))
+map("n", "<leader>gN", cmd("Gitsigns prev_hunk"), opts("Previous git hunk"))
+map("n", "<leader>gb", cmd("Gitsigns blame_line"), opts("Git blame line"))
+map("n", "<leader>gr", cmd("Gitsigns reset_hunk"), opts("Reset git hunk"))
+map("n", "<leader>gp", cmd("Gitsigns preview_hunk"), opts("Preview git hunk"))
+
+-- ============================================================================
+-- AI / opencode
+-- ============================================================================
+
+map({ "n", "x" }, "<leader>aa", function()
+  require("opencode").ask("@this: ", { submit = true })
+end, opts("Ask opencode"))
+
+map({ "n", "x" }, "<leader>ax", function()
+  require("opencode").select()
+end, opts("Execute opencode action"))
+
+map({ "n", "t" }, "<leader>ao", function()
+  require("opencode").toggle()
+end, opts("Toggle opencode"))
+
+map({ "n", "x" }, "<leader>ar", function()
+  return require("opencode").operator("@this ")
+end, opts("Add range to opencode", { expr = true }))
+
+map("n", "<leader>al", function()
+  return require("opencode").operator("@this ") .. "_"
+end, opts("Add line to opencode", { expr = true }))
+
+-- opencode terminal navigation
+map("t", "<C-h>", [[<C-\><C-n><C-w>h]], opts("Terminal window left"))
+map("n", "<C-h>", [[<C-w>h]], opts("Window left"))
+map("t", "<C-l>", [[<C-\><C-n><C-w>l]], opts("Terminal window right"))
+map("n", "<C-l>", [[<C-w>l]], opts("Window right"))
+
+-- ============================================================================
 -- Langmapper
+-- ============================================================================
+
 local function escape(str)
-  -- You need to escape these characters to work correctly
   local escape_chars = [[;,."|\]]
   return vim.fn.escape(str, escape_chars)
 end
 
--- opencode
-vim.keymap.set({ "n", "x" }, "<leader>oa", function()
-  require("opencode").ask("@this: ", { submit = true })
-end, { desc = "Ask opencode…" })
-vim.keymap.set({ "n", "x" }, "<leader>ox", function()
-  require("opencode").select()
-end, { desc = "Execute opencode action…" })
-vim.keymap.set({ "n", "t" }, "<leader>oo", function()
-  require("opencode").toggle()
-end, { desc = "Toggle opencode" })
+-- Full ЙЦУКЕН keyboard layout mapping for Normal/Visual/Operator-pending modes.
+-- This keeps Vim commands usable while the keyboard layout is Russian.
+local en = [[`1234567890-=qwertyuiop[]asdfghjkl;'zxcvbnm,./]]
+local ru = [[ё1234567890-=йцукенгшщзхъфывапролджэячсмитьбю.]]
 
-vim.keymap.set({ "n", "x" }, "<leader>or", function()
-  return require("opencode").operator("@this ")
-end, { desc = "Add range to opencode", expr = true })
-vim.keymap.set("n", "<leader>ol", function()
-  return require("opencode").operator("@this ") .. "_"
-end, { desc = "Add line to opencode", expr = true })
-
--- opencode terminal
-vim.keymap.set("t", "<C-x>", [[<C-\><C-n>]])
-vim.keymap.set("n", "<C-h>", [[<C-w>h]])
-vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]])
-vim.keymap.set("n", "<C-l>", [[<C-w>li]])
-
--- Recommended to use lua template string
-local en = [[`qwertyuiop[]asdfghjkl;'zxcvbnm]]
-local ru = [[ёйцукенгшщзхъфывапролджэячсмить]]
-local en_shift = [[~QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>]]
-local ru_shift = [[ËЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ]]
+local en_shift = [[~!@#$%^&*()_+QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?]]
+local ru_shift = [[Ё!"№;%:?*()_+ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,]]
 
 vim.opt.langmap = vim.fn.join({
-  -- | `to` should be first     | `from` should be second
   escape(ru_shift) .. ";" .. escape(en_shift),
   escape(ru) .. ";" .. escape(en),
 }, ",")
 
 require("langmapper").map("i", "jj", "<Esc>")
+
+-- ============================================================================
+-- Keymap cheatsheet
+-- ============================================================================
+
+require("config.keymap_cheatsheet").setup()
+
+map("n", "<leader>/", function()
+  require("config.keymap_cheatsheet").open()
+end, opts("Open keymap cheatsheet"))
+
