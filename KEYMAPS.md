@@ -108,6 +108,13 @@
 
 ## Non-leader keymaps
 
+### Buffers
+
+| Mode | Key | Action |
+|---|---|---|
+| Normal | `<S-Tab>` | Previous buffer |
+| Normal | `<Tab>` | Next buffer |
+
 ### LSP / Diagnostics
 
 | Mode | Key | Action |

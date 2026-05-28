@@ -96,6 +96,9 @@ map("n", "<leader>fE", cmd("Neotree toggle left"), opts("Neo-tree left"))
 -- Buffers
 -- ============================================================================
 
+map("n", "<Tab>", cmd("BufferLineCycleNext"), opts("Next buffer"))
+map("n", "<S-Tab>", cmd("BufferLineCyclePrev"), opts("Previous buffer"))
+
 map("n", "<leader>bb", builtin.buffers, opts("Find buffers"))
 map("n", "<leader>bc", cmd("BufferLinePickClose"), opts("Pick buffer to close"))
 map("n", "<leader>bC", cmd("BufferLineCloseRight"), opts("Close buffers to the right"))

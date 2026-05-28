@@ -62,6 +62,13 @@ local non_leader_groups = {
       ["<C-L>"] = true,
     },
   },
+  {
+    name = "Buffers",
+    keys = {
+      ["<Tab>"] = true,
+      ["<S-Tab>"] = true,
+    },
+  },
 }
 
 local leader_group_order = {
@@ -79,6 +86,7 @@ local leader_group_order = {
 
 local non_leader_group_order = {
   "Core",
+  "Buffers",
   "LSP / Diagnostics",
   "Debug / DAP",
   "Leap",
