@@ -1,4 +1,4 @@
--- Line Numbers
+-- Line numbers
 vim.opt.number = true
 vim.opt.relativenumber = true
 
@@ -13,25 +13,11 @@ vim.opt.smartindent = true
 vim.opt.mouse = "a"
 vim.opt.mousefocus = true
 
--- Terminal
+-- Terminal/colors
 vim.opt.termguicolors = true
 
--- Diagnistic signs
-vim.fn.sign_define("DiagnosticSignError",
-    {text = " ", texthl = "DiagnosticSignError"})
-vim.fn.sign_define("DiagnosticSignWarn",
-    {text = " ", texthl = "DiagnosticSignWarn"})
-vim.fn.sign_define("DiagnosticSignInfo",
-    {text = " ", texthl = "DiagnosticSignInfo"})
-vim.fn.sign_define("DiagnosticSignHint",
-    {text = "󰌵", texthl = "DiagnosticSignHint"})
-
--- Transperent
--- require('transparent').clear_prefix('BufferLine')
--- require('transparent').clear_prefix('NeoTree')
--- require('transparent').clear_prefix('lualine')
-
--- vim.api.nvim_set_hl(0, 'BufferLineFill', { bg = 'NONE' })
--- vim.api.nvim_set_hl(0, 'BufferLineBackground', { bg = 'NONE' })
--- vim.api.nvim_set_hl(0, 'BufferLineBufferVisible', { bg = 'NONE' })
--- vim.api.nvim_set_hl(0, 'BufferLineBufferSelected', { bg = 'NONE' })
+-- Diagnostic signs
+vim.fn.sign_define("DiagnosticSignError", { text = " ", texthl = "DiagnosticSignError" })
+vim.fn.sign_define("DiagnosticSignWarn", { text = " ", texthl = "DiagnosticSignWarn" })
+vim.fn.sign_define("DiagnosticSignInfo", { text = " ", texthl = "DiagnosticSignInfo" })
+vim.fn.sign_define("DiagnosticSignHint", { text = "󰌵", texthl = "DiagnosticSignHint" })
