@@ -11,7 +11,9 @@ return {
         input = {}, -- Enhances `ask()`
         picker = { -- Enhances `select()`
           actions = {
-            opencode_send = function(...) return require("opencode").snacks_picker_send(...) end,
+            opencode_send = function(...)
+              return require("opencode").snacks_picker_send(...)
+            end,
           },
           win = {
             input = {
@@ -31,6 +33,5 @@ return {
     }
 
     vim.o.autoread = true -- Required for `opts.events.reload`
-
   end,
 }
