@@ -234,20 +234,18 @@ local function escape(str)
   return vim.fn.escape(str, escape_chars)
 end
 
--- Full ЙЦУКЕН keyboard layout mapping for Normal/Visual/Operator-pending modes.
--- This keeps Vim commands usable while the keyboard layout is Russian.
-local en = [[`1234567890-=qwertyuiop[]asdfghjkl;'zxcvbnm,./]]
-local ru = [[ё1234567890-=йцукенгшщзхъфывапролджэячсмитьбю.]]
+-- Safe ЙЦУКЕН mapping for letters only.
+-- Do not map ASCII punctuation here: it breaks core Vim keys like :, ., ,, /, ?, ;.
+local en = [[qwertyuiop[]asdfghjkl;'zxcvbnm]]
+local ru = [[йцукенгшщзхъфывапролджэячсмить]]
 
-local en_shift = [[~!@#$%^&*()_+QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?]]
-local ru_shift = [[Ё!"№;%:?*()_+ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,]]
+local en_shift = [[QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>]]
+local ru_shift = [[ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ]]
 
 vim.opt.langmap = vim.fn.join({
   escape(ru_shift) .. ";" .. escape(en_shift),
   escape(ru) .. ";" .. escape(en),
 }, ",")
-
-require("langmapper").map("i", "jj", "<Esc>")
 
 -- ============================================================================
 -- Keymap cheatsheet
