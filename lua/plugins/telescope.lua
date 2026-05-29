@@ -1,9 +1,13 @@
 return {
   "nvim-telescope/telescope.nvim",
-  tag = "0.1.8",
-  cmd = "Telescope",
-  dependencies = {
-    "nvim-lua/plenary.nvim",
-  },
-  config = true,
+  dependencies = { "nvim-lua/plenary.nvim" },
+  config = function()
+    require("telescope").setup({
+      defaults = {
+        preview = {
+          treesitter = false,
+        },
+      },
+    })
+  end,
 }
