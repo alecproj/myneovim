@@ -1,3 +1,4 @@
+local c = require("config.palette")
 local last_id
 
 local function toggle(direction)
@@ -29,6 +30,12 @@ return {
     on_close = function(term)
       last_id = term.id
     end,
+    shade_terminals = false,
+    highlights = {
+      WinBarActive = { guifg = c.rail, guibg = c.lavender, gui = "bold" },
+      WinBarInactive = { guifg = c.muted, guibg = c.rail },
+      FloatBorder = { link = "FloatBorder" },
+    },
     winbar = {
       enabled = true,
       name_formatter = function(term)

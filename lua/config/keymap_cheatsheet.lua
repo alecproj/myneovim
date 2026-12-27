@@ -23,15 +23,16 @@ local group_icons = {
   ["Window / Terminal"] = "󰖲",
 }
 
+local palette = require("config.palette")
 local colors = {
-  fg = "#abb2bf",
-  muted = "#a7aab0",
-  border = "#56b6c2",
-  title = "#56b6c2",
-  section = "#c678dd",
-  group = "#61afef",
-  key = "#98c379",
-  mode = "#d19a66",
+  fg = palette.text,
+  muted = palette.muted,
+  border = palette.edge,
+  title = palette.lavender,
+  section = palette.rose,
+  group = palette.blue,
+  key = palette.green,
+  mode = palette.peach,
 }
 
 local function config_root()
