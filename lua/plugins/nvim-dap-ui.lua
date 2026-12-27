@@ -48,6 +48,30 @@ return {
     local dap = require("dap")
     local dapui = require("dapui")
 
+    dap.adapters["esp-gdb"] = function(callback, config)
+      local gdb = config.gdbPath
+      local elf = config.program and vim.fn.fnamemodify(config.program, ":p")
+
+      if not elf or vim.fn.filereadable(elf) == 0 then
+        vim.notify("ESP-IDF: ELF not found: " .. tostring(elf), vim.log.levels.ERROR)
+        return
+      end
+
+      callback({
+        type = "executable",
+        command = gdb,
+        args = {
+          "--quiet",
+          "--interpreter=dap",
+          "--se",
+          elf,
+          "--eval-command",
+          "set print pretty on",
+        },
+      })
+    end
+
+
     -- Cortex Debug setup
 
     require("dap-cortex-debug").setup({
