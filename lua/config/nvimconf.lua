@@ -15,6 +15,7 @@ vim.opt.mousefocus = true
 
 -- Terminal/colors
 vim.opt.termguicolors = true
+vim.opt.winborder = "rounded"
 
 -- Diagnostic signs
 vim.diagnostic.config({

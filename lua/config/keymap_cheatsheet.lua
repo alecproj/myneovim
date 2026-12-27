@@ -24,14 +24,14 @@ local group_icons = {
 }
 
 local colors = {
-  fg = "#cdd6f4",
-  muted = "#6c7086",
-  border = "#45475a",
-  title = "#89dceb",
-  section = "#f5c2e7",
-  group = "#89b4fa",
-  key = "#a6e3a1",
-  mode = "#fab387",
+  fg = "#abb2bf",
+  muted = "#a7aab0",
+  border = "#56b6c2",
+  title = "#56b6c2",
+  section = "#c678dd",
+  group = "#61afef",
+  key = "#98c379",
+  mode = "#d19a66",
 }
 
 local function config_root()
