@@ -30,9 +30,7 @@ map("n", "<C-I>", "<Tab>", opts("Jump forward"))
 map("v", "<leader>y", '"+y', opts("Yank to system clipboard"))
 map("n", "<leader>p", '"+p', opts("Paste from system clipboard"))
 
-map("t", "<C-h>", [[<C-\><C-n><C-w>h]], opts("Terminal window left"))
 map("n", "<C-h>", [[<C-w>h]], opts("Window left"))
-map("t", "<C-l>", [[<C-\><C-n><C-w>l]], opts("Terminal window right"))
 map("n", "<C-l>", [[<C-w>l]], opts("Window right"))
 
 require("config.keymap_cheatsheet").setup()

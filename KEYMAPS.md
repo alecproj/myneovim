@@ -77,10 +77,12 @@
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<leader>tf` | Toggle terminal float |
-| Normal | `<leader>th` | Toggle terminal horizontal |
+| Normal | `<leader>tf` | Toggle terminal float by count |
+| Normal | `<leader>th` | Toggle terminal split by count |
+| Normal | `<leader>tn` | Name terminal |
 | Normal | `<leader>to` | Compiler open |
 | Normal | `<leader>tr` | Compiler redo |
+| Normal | `<leader>ts` | Select terminal by name |
 | Normal | `<leader>tt` | Compiler results |
 
 ### Markdown
@@ -143,8 +145,11 @@
 | Normal | `<F10>` | DAP step over |
 | Normal | `<F11>` | DAP step into |
 | Normal | `<F12>` | DAP step out |
+| Normal | `<F3>` | Hide ToggleTerm |
 | Normal | `<F5>` | DAP continue |
 | Normal | `<F9>` | DAP toggle breakpoint |
+| Terminal | `<F2>` | Enter terminal Normal mode |
+| Terminal | `<F3>` | Hide ToggleTerm |
 
 ### Leap
 
@@ -166,6 +171,4 @@
 |---|---|---|
 | Normal | `<C-H>` | Window left |
 | Normal | `<C-L>` | Window right |
-| Terminal | `<C-H>` | Terminal window left |
-| Terminal | `<C-L>` | Terminal window right |
 
