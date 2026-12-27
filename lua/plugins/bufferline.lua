@@ -1,5 +1,3 @@
-local c = require("config.palette")
-
 local function close_file(buf)
   if vim.bo[buf].buftype ~= "" or vim.bo[buf].modified then
     vim.notify("Skipped special or modified buffer " .. buf, vim.log.levels.WARN)
@@ -27,35 +25,21 @@ return {
   version = "*",
   dependencies = "nvim-tree/nvim-web-devicons",
   opts = {
-    highlights = {
-      fill = { bg = c.rail },
-      background = { fg = c.muted, bg = c.rail },
-      buffer_visible = { fg = c.text, bg = c.surface },
-      buffer_selected = { fg = c.text, bg = c.selected, bold = true, italic = false },
-      indicator_selected = { fg = c.lavender, bg = c.selected },
-      modified = { fg = c.peach, bg = c.rail },
-      modified_selected = { fg = c.peach, bg = c.selected },
-      separator = { fg = c.rail, bg = c.rail },
-      tab_selected = { fg = c.rail, bg = c.lavender },
-      offset_separator = { fg = c.edge, bg = c.rail },
-    },
     options = {
       custom_filter = function(buf) return vim.bo[buf].buftype ~= "terminal" end,
-      separator_style = { " ", " " },
-      modified_icon = "●",
-      show_tab_indicators = false,
+      modified_icon = "+",
       close_command = close_file,
       right_mouse_command = close_file,
       middle_mouse_command = close_file,
-      indicator = { style = "icon", icon = "●" },
-      max_name_length = 18,
+      indicator = { style = "icon", icon = "▎" },
+      max_name_length = 22,
       show_close_icon = false,
       show_buffer_close_icons = false,
       diagnostics = "nvim_lsp",
       offsets = {
         {
           filetype = "neo-tree",
-          text = "󰙅  Files",
+          text = "File Explorer",
           separator = true,
           padding = 1,
         },
