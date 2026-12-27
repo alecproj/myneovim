@@ -164,7 +164,7 @@ local function get_leader_group(lhs, desc)
 end
 
 local function get_non_leader_group(lhs)
-  if lhs:match("^<F[23468]>$") or lhs == "<S-F6>" or lhs == [[<C-\>]] then
+  if lhs:match("^<F[234678]>$") or lhs == [[<C-\>]] then
     return "Window / Terminal"
   end
   for _, group in ipairs(non_leader_groups) do

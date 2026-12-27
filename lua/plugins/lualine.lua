@@ -55,7 +55,7 @@ return {
       lualine_c = {
         { "filename", path = 1, color = { fg = c.text }, cond = function() return not terminal() end },
         { tag, color = { fg = c.peach } },
-        { function() return "F4 New   F6 Next   F8 Stop   F3 Hide" end, cond = terminal },
+        { function() return "F4 New   F6 → F7 ←   F8 Stop   F3 Hide" end, cond = terminal },
       },
       lualine_x = {
         { "diagnostics", sections = { "error", "warn" }, symbols = { error = " ", warn = " " } },

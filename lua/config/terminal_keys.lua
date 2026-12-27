@@ -52,7 +52,7 @@ return function(buf)
     replace(require("toggleterm.terminal").Terminal:new())
   end, "New terminal")
   map("<F6>", cycle(1), "Next terminal")
-  map("<S-F6>", cycle(-1), "Previous terminal")
+  map("<F7>", cycle(-1), "Previous terminal")
   map("<F8>", function()
     local term = current()
     if vim.fn.confirm("Stop terminal " .. term.id .. " and its process?", "&Stop\n&Cancel", 2) == 1 then

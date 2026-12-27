@@ -203,13 +203,13 @@
 | Normal | `<F3>` | Hide ToggleTerm |
 | Normal | `<F4>` | New terminal |
 | Normal | `<F6>` | Next terminal |
+| Normal | `<F7>` | Previous terminal |
 | Normal | `<F8>` | Confirm terminal shutdown |
-| Normal | `<S-F6>` | Previous terminal |
 | Terminal | `<C-\>` | Hide ToggleTerm |
 | Terminal | `<F2>` | Enter terminal Normal mode |
 | Terminal | `<F3>` | Hide ToggleTerm |
 | Terminal | `<F4>` | New terminal |
 | Terminal | `<F6>` | Next terminal |
+| Terminal | `<F7>` | Previous terminal |
 | Terminal | `<F8>` | Confirm terminal shutdown |
-| Terminal | `<S-F6>` | Previous terminal |
 
