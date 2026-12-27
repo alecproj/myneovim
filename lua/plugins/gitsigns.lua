@@ -14,7 +14,7 @@ return {
       end
     end, desc = "Confirm reset of saved hunk" },
     { "<leader>gs", "<cmd>Gitsigns stage_hunk<CR>", desc = "Stage or unstage current hunk" },
-    { "<leader>gd", "<cmd>Gitsigns diffthis<CR>", desc = "Diff file against index" },
+    { "<leader>gf", "<cmd>Gitsigns diffthis<CR>", desc = "Diff file against index" },
     { "<leader>gp", "<cmd>Gitsigns preview_hunk<CR>", mode = "n", silent = true, desc = "Preview git hunk" },
   },
   config = function()

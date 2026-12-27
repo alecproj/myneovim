@@ -30,7 +30,7 @@ return {
       { "<leader>b", group = "Buffers", icon = "󰓩" },
       { "<leader>a", group = "Project tags" },
       { "<leader>s", group = "Sessions" },
-      { "<leader>g", group = "Git", icon = "󰊢" },
+      { "<leader>g", group = "Git / Definition", icon = "󰊢" },
       { "<leader>l", group = "LSP / Diagnostics", icon = "󰒋" },
       { "<leader>d", group = "Debug", icon = "󰃤" },
       { "<leader>t", group = "Terminal / Tasks", icon = "" },

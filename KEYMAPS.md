@@ -63,13 +63,14 @@
 | Normal | `<leader>sl` | Load directory session |
 | Normal | `<leader>ss` | Save directory session |
 
-### Git
+### Git / Definition
 
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>gN` | Previous git hunk |
 | Normal | `<leader>gb` | Git blame line |
-| Normal | `<leader>gd` | Diff file against index |
+| Normal | `<leader>gd` | Go to definition |
+| Normal | `<leader>gf` | Diff file against index |
 | Normal | `<leader>gn` | Next git hunk |
 | Normal | `<leader>gp` | Preview git hunk |
 | Normal | `<leader>gr` | Confirm reset of saved hunk |
