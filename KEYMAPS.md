@@ -20,7 +20,7 @@
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>fE` | Neo-tree left |
-| Normal | `<leader>fb` | Find buffers |
+| Normal | `<leader>fb` | Recent file buffers (MRU) |
 | Normal | `<leader>fe` | Neo-tree float |
 | Normal | `<leader>ff` | Find files |
 | Normal | `<leader>fg` | Live grep |
@@ -32,12 +32,35 @@
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<leader>bC` | Close buffers to the right |
-| Normal | `<leader>bb` | Find buffers |
+| Normal | `<leader>b<` | Move buffer left |
+| Normal | `<leader>b>` | Move buffer right |
+| Normal | `<leader>bC` | Close saved buffers to the right |
+| Normal | `<leader>bb` | Recent file buffers (MRU) |
 | Normal | `<leader>bc` | Pick buffer to close |
+| Normal | `<leader>bd` | Close saved buffer |
+| Normal | `<leader>bi` | Pin or unpin buffer |
 | Normal | `<leader>bn` | Next buffer |
 | Normal | `<leader>bp` | Previous buffer |
 | Normal | `<leader>bs` | Sort buffers by tabs |
+
+### Project tags
+
+| Mode | Key | Action |
+|---|---|---|
+| Normal | `<leader>1` | Select project tag 1 |
+| Normal | `<leader>2` | Select project tag 2 |
+| Normal | `<leader>3` | Select project tag 3 |
+| Normal | `<leader>4` | Select project tag 4 |
+| Normal | `<leader>5` | Select project tag 5 |
+| Normal | `<leader>aa` | Add or remove project tag |
+| Normal | `<leader>al` | List project tags |
+
+### Sessions
+
+| Mode | Key | Action |
+|---|---|---|
+| Normal | `<leader>sl` | Load directory session |
+| Normal | `<leader>ss` | Save directory session |
 
 ### Git
 
@@ -145,11 +168,8 @@
 | Normal | `<F10>` | DAP step over |
 | Normal | `<F11>` | DAP step into |
 | Normal | `<F12>` | DAP step out |
-| Normal | `<F3>` | Hide ToggleTerm |
 | Normal | `<F5>` | DAP continue |
 | Normal | `<F9>` | DAP toggle breakpoint |
-| Terminal | `<F2>` | Enter terminal Normal mode |
-| Terminal | `<F3>` | Hide ToggleTerm |
 
 ### Leap
 
@@ -171,4 +191,7 @@
 |---|---|---|
 | Normal | `<C-H>` | Window left |
 | Normal | `<C-L>` | Window right |
+| Normal | `<F3>` | Hide ToggleTerm |
+| Terminal | `<F2>` | Enter terminal Normal mode |
+| Terminal | `<F3>` | Hide ToggleTerm |
 

@@ -28,6 +28,8 @@ local modes = {
 local leader_groups = {
   { prefix = "<leader>f", name = "Files / Search" },
   { prefix = "<leader>b", name = "Buffers" },
+  { prefix = "<leader>a", name = "Project tags" },
+  { prefix = "<leader>s", name = "Sessions" },
   { prefix = "<leader>g", name = "Git" },
   { prefix = "<leader>l", name = "LSP / Diagnostics" },
   { prefix = "<leader>d", name = "Debug / DAP" },
@@ -92,6 +94,8 @@ local leader_group_order = {
   "Core",
   "Files / Search",
   "Buffers",
+  "Project tags",
+  "Sessions",
   "Git",
   "LSP / Diagnostics",
   "Debug / DAP",
@@ -103,6 +107,8 @@ local leader_group_order = {
 local non_leader_group_order = {
   "Core",
   "Buffers",
+  "Project tags",
+  "Sessions",
   "LSP / Diagnostics",
   "Debug / DAP",
   "Leap",
@@ -125,7 +131,7 @@ local function normalize_lhs(lhs)
     lhs = "<leader>" .. lhs:sub(2)
   end
 
-  return lhs
+  return (lhs:gsub("<lt>", "<"))
 end
 
 local function starts_with(value, prefix)
@@ -133,6 +139,9 @@ local function starts_with(value, prefix)
 end
 
 local function get_leader_group(lhs, desc)
+  if lhs:match("^<leader>[1-5]$") then
+    return "Project tags"
+  end
   if desc and desc:lower():find("clipboard") then
     return "Clipboard"
   end
@@ -151,6 +160,9 @@ local function get_leader_group(lhs, desc)
 end
 
 local function get_non_leader_group(lhs)
+  if lhs == "<F2>" or lhs == "<F3>" then
+    return "Window / Terminal"
+  end
   for _, group in ipairs(non_leader_groups) do
     if group.keys and group.keys[lhs] then
       return group.name
