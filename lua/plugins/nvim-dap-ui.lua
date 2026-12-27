@@ -37,9 +37,10 @@
 
 return {
   "rcarriga/nvim-dap-ui",
-  event = "VeryLazy",
+  lazy = false,
   dependencies = {
     "mfussenegger/nvim-dap",
+    "jay-babu/mason-nvim-dap.nvim",
     "nvim-neotest/nvim-nio",
     "jedrzejboczar/nvim-dap-cortex-debug",
   },
@@ -50,7 +51,11 @@ return {
 
     dap.adapters["esp-gdb"] = function(callback, config)
       local gdb = config.gdbPath
-      local elf = config.program and vim.fn.fnamemodify(config.program, ":p")
+      if type(gdb) ~= "string" or vim.fn.executable(gdb) ~= 1 then
+        vim.notify("ESP-IDF: check gdbPath: " .. tostring(gdb), vim.log.levels.ERROR)
+        return
+      end
+      local elf = type(config.program) == "string" and config.program ~= "" and vim.fn.fnamemodify(config.program, ":p")
 
       if not elf or vim.fn.filereadable(elf) == 0 then
         vim.notify("ESP-IDF: ELF not found: " .. tostring(elf), vim.log.levels.ERROR)
@@ -70,7 +75,6 @@ return {
         },
       })
     end
-
 
     -- Cortex Debug setup
 

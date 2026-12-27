@@ -1,6 +1,9 @@
 return {
   "neovim/nvim-lspconfig",
+  dependencies = { "mason-org/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
   config = function()
+    vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
+
     vim.lsp.config("lua_ls", {
       on_init = function(client)
         local workspace_folders = client.workspace_folders
@@ -65,16 +68,13 @@ return {
     vim.lsp.config("csharp_ls", {})
     vim.lsp.config("qmlls", {})
 
-    vim.lsp.enable({
-      "lua_ls",
-      "pyright",
-      "ruff",
-      "ts_ls",
-      "ltex",
-      "clangd",
-      "bashls",
-      "csharp_ls",
-      "qmlls",
-    })
+    local commands = { ts_ls = "typescript-language-server", csharp_ls = "csharp-ls" }
+    for _, name in ipairs({ "lua_ls", "pyright", "ruff", "ts_ls", "ltex", "clangd", "bashls", "csharp_ls", "qmlls" }) do
+      local config = vim.lsp.config[name]
+      local cmd = commands[name] or (config and type(config.cmd) == "table" and config.cmd[1])
+      if cmd and vim.fn.executable(cmd) == 1 then
+        vim.lsp.enable(name)
+      end
+    end
   end,
 }
