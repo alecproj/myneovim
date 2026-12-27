@@ -106,8 +106,9 @@
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<leader>tf` | Toggle terminal float by count |
-| Normal | `<leader>th` | Toggle terminal split by count |
+| Normal | `<leader>ta` | Add terminal split |
+| Normal | `<leader>tf` | Toggle terminal float |
+| Normal | `<leader>th` | Toggle terminal split |
 | Normal | `<leader>tn` | Name terminal |
 | Normal | `<leader>to` | Compiler open |
 | Normal | `<leader>tr` | Compiler redo |
@@ -200,6 +201,15 @@
 | Normal | `<C-H>` | Window left |
 | Normal | `<C-L>` | Window right |
 | Normal | `<F3>` | Hide ToggleTerm |
+| Normal | `<F4>` | New terminal |
+| Normal | `<F6>` | Next terminal |
+| Normal | `<F8>` | Confirm terminal shutdown |
+| Normal | `<S-F6>` | Previous terminal |
+| Terminal | `<C-\>` | Hide ToggleTerm |
 | Terminal | `<F2>` | Enter terminal Normal mode |
 | Terminal | `<F3>` | Hide ToggleTerm |
+| Terminal | `<F4>` | New terminal |
+| Terminal | `<F6>` | Next terminal |
+| Terminal | `<F8>` | Confirm terminal shutdown |
+| Terminal | `<S-F6>` | Previous terminal |
 

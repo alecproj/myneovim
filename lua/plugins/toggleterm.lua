@@ -1,6 +1,11 @@
+local last_id
+
 local function toggle(direction)
   return function()
-    require("toggleterm").toggle(vim.v.count1, nil, nil, direction)
+    local terms = require("toggleterm.terminal")
+    local last = terms.get(last_id)
+    local id = vim.v.count > 0 and vim.v.count or (last and last.id or 1)
+    require("toggleterm").toggle(id, nil, nil, direction)
   end
 end
 
@@ -9,22 +14,28 @@ return {
   version = "*",
   cmd = { "ToggleTerm", "TermSelect", "ToggleTermSetName", "TermExec" },
   keys = {
-    { "<leader>tf", toggle("float"), desc = "Toggle terminal float by count" },
-    { "<leader>th", toggle("horizontal"), desc = "Toggle terminal split by count" },
+    { "<leader>tf", toggle("float"), desc = "Toggle terminal float" },
+    { "<leader>th", toggle("horizontal"), desc = "Toggle terminal split" },
     { "<leader>ts", "<cmd>TermSelect<CR>", desc = "Select terminal by name" },
     { "<leader>tn", "<cmd>ToggleTermSetName<CR>", desc = "Name terminal" },
-    { "<F2>", [[<C-\><C-n>]], mode = "t", desc = "Enter terminal Normal mode" },
-    { "<F3>", function()
-      local _, term = require("toggleterm.terminal").identify()
-      if term then
-        term:close()
-        if vim.bo.buftype ~= "terminal" then
-          vim.schedule(vim.cmd.stopinsert)
-        end
-      end
-    end, mode = { "t", "n" }, desc = "Hide ToggleTerm" },
+    { "<leader>ta", function()
+      require("toggleterm.terminal").Terminal:new():open(nil, "horizontal")
+    end, desc = "Add terminal split" },
   },
   opts = {
+    on_create = function(term)
+      require("config.terminal_keys")(term.bufnr)
+    end,
+    on_close = function(term)
+      last_id = term.id
+    end,
+    winbar = {
+      enabled = true,
+      name_formatter = function(term)
+        local name = term.display_name or vim.fs.basename(vim.o.shell)
+        return (" %d  %s "):format(term.id, vim.fn.strcharpart(name, 0, 15):gsub("%%", "%%%%"))
+      end,
+    },
     size = function(term)
       if term.direction == "horizontal" then
         return math.max(3, math.floor(vim.o.lines * 0.3))

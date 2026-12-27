@@ -7,6 +7,7 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 require("config.keymaps")
 require("config.lsp_keys")(0)
+require("config.terminal_keys")(0)
 for _, path in ipairs(vim.fn.glob("lua/plugins/*.lua", false, true)) do
   local spec = dofile(path)
   if spec.enabled ~= false then
@@ -133,6 +134,7 @@ local function normalize_lhs(lhs)
     lhs = "<leader>" .. lhs:sub(2)
   end
 
+  lhs = lhs:gsub("<C%-Bslash>", [[<C-\>]])
   return (lhs:gsub("<lt>", "<"))
 end
 
@@ -162,7 +164,7 @@ local function get_leader_group(lhs, desc)
 end
 
 local function get_non_leader_group(lhs)
-  if lhs == "<F2>" or lhs == "<F3>" then
+  if lhs:match("^<F[23468]>$") or lhs == "<S-F6>" or lhs == [[<C-\>]] then
     return "Window / Terminal"
   end
   for _, group in ipairs(non_leader_groups) do
@@ -346,7 +348,7 @@ local function append_group(lines, group, entries)
       string.format(
         "| %s | `%s` | %s |",
         markdown_escape(entry.mode_name),
-        markdown_escape(entry.lhs),
+        entry.lhs,
         markdown_escape(entry.desc)
       )
     )
