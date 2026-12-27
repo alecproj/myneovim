@@ -1,5 +1,5 @@
 local function has_cyrillic(value)
-  return type(value) == "string" and value:find("[А-Яа-яЁё]") ~= nil
+  return type(value) == "string" and vim.fn.match(value, "[А-Яа-яЁё]") >= 0
 end
 
 return {
@@ -23,7 +23,6 @@ return {
       { "g", mode = { "n", "v" } },
       { "[", mode = { "n", "v" } },
       { "]", mode = { "n", "v" } },
-      { "s", mode = { "n", "x", "o" } },
     },
 
     spec = {
@@ -34,8 +33,9 @@ return {
       { "<leader>d", group = "Debug", icon = "󰃤" },
       { "<leader>t", group = "Terminal / Tasks", icon = "" },
       { "<leader>x", group = "LaTeX / VimTeX", icon = "󰙩" },
-      { "<leader>a", group = "AI / opencode", icon = "󰚩" },
 
+      { "<leader>c", group = "Comments" },
+      { "<leader>m", group = "Markdown" },
       { "<leader>w", desc = "Save file", icon = "󰆓" },
       { "<leader>q", desc = "Quit window", icon = "󰗼" },
       { "<leader>h", desc = "Clear search highlight", icon = "󰎟" },
