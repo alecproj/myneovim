@@ -9,6 +9,10 @@ return {
   config = function()
     local cmp = require("cmp")
 
+    local menu = {
+      winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
+    }
+
     cmp.setup({
       snippet = {
         expand = function(args)
@@ -16,8 +20,8 @@ return {
         end,
       },
       window = {
-        completion = cmp.config.window.bordered(),
-        documentation = cmp.config.window.bordered(),
+        completion = cmp.config.window.bordered(menu),
+        documentation = cmp.config.window.bordered(menu),
       },
       mapping = cmp.mapping.preset.insert({
         ["<C-b>"] = cmp.mapping.scroll_docs(-4),
@@ -54,6 +58,13 @@ return {
 
     -- Use cmdline & path source for ':' (if you enabled `native_menu`, this won't work anymore).
     cmp.setup.cmdline(":", {
+      window = {
+        completion = cmp.config.window.bordered(vim.tbl_extend("force", menu, {
+          border = { "┬", "─", "┬", "│", "╯", "─", "╰", "│" },
+          col_offset = -1,
+          max_height = 7,
+        })),
+      },
       mapping = cmp.mapping.preset.cmdline(),
       sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
     })
