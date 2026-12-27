@@ -1,6 +1,6 @@
 local function tag()
   local grapple = package.loaded.grapple
-  if grapple then
+  if grapple and vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
     local index = grapple.name_or_index({ buffer = 0 })
     return index and ("★ " .. index) or ""
   end

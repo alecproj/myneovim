@@ -13,6 +13,7 @@ end
 return {
   "cbochs/grapple.nvim",
   cmd = "Grapple",
+  event = "VeryLazy",
   keys = keys,
   opts = {
     scope = "git_branch",
