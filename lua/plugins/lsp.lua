@@ -2,6 +2,13 @@ return {
   "neovim/nvim-lspconfig",
   dependencies = { "mason-org/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
   config = function()
+    local attach = require("config.lsp_keys")
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = vim.api.nvim_create_augroup("UserLspConfig", {}),
+      callback = function(ev)
+        attach(ev.buf)
+      end,
+    })
     vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
 
     vim.lsp.config("lua_ls", {
@@ -49,12 +56,6 @@ return {
       },
     })
 
-    vim.lsp.config("ruff", {})
-
-    vim.lsp.config("ts_ls", {})
-
-    vim.lsp.config("ltex", {})
-
     vim.lsp.config("clangd", {
       cmd = {
         "clangd",
@@ -64,10 +65,7 @@ return {
       },
     })
 
-    vim.lsp.config("bashls", {})
-    vim.lsp.config("csharp_ls", {})
-    vim.lsp.config("qmlls", {})
-
+    -- These two upstream configs construct their commands dynamically.
     local commands = { ts_ls = "typescript-language-server", csharp_ls = "csharp-ls" }
     for _, name in ipairs({ "lua_ls", "pyright", "ruff", "ts_ls", "ltex", "clangd", "bashls", "csharp_ls", "qmlls" }) do
       local config = vim.lsp.config[name]

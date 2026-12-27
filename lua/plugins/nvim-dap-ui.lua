@@ -37,9 +37,110 @@
 
 return {
   "rcarriga/nvim-dap-ui",
+  keys = {
+    {
+      "<F5>",
+      function()
+        require("dap").continue()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP continue",
+    },
+    {
+      "<F9>",
+      function()
+        require("dap").toggle_breakpoint()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP toggle breakpoint",
+    },
+    {
+      "<F10>",
+      function()
+        require("dap").step_over()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step over",
+    },
+    {
+      "<F11>",
+      function()
+        require("dap").step_into()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step into",
+    },
+    {
+      "<F12>",
+      function()
+        require("dap").step_out()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step out",
+    },
+    {
+      "<leader>dt",
+      function()
+        require("dap").terminate()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP terminate",
+    },
+    { "<leader>dT", "<cmd>DapTerminateAll<CR>", mode = "n", silent = true, desc = "DAP terminate all" },
+    {
+      "<leader>dc",
+      function()
+        require("dap").continue()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP continue",
+    },
+    {
+      "<leader>db",
+      function()
+        require("dap").toggle_breakpoint()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP toggle breakpoint",
+    },
+    {
+      "<leader>do",
+      function()
+        require("dap").step_over()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step over",
+    },
+    {
+      "<leader>di",
+      function()
+        require("dap").step_into()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step into",
+    },
+    {
+      "<leader>dO",
+      function()
+        require("dap").step_out()
+      end,
+      mode = "n",
+      silent = true,
+      desc = "DAP step out",
+    },
+  },
   lazy = false,
   dependencies = {
-    "mfussenegger/nvim-dap",
     "jay-babu/mason-nvim-dap.nvim",
     "nvim-neotest/nvim-nio",
     "jedrzejboczar/nvim-dap-cortex-debug",
@@ -57,8 +158,18 @@ return {
       end
       local elf = type(config.program) == "string" and config.program ~= "" and vim.fn.fnamemodify(config.program, ":p")
 
-      if not elf or vim.fn.filereadable(elf) == 0 then
+      if not elf or vim.fn.filereadable(elf) == 0 or (vim.uv.fs_stat(elf) or {}).type ~= "file" then
         vim.notify("ESP-IDF: ELF not found: " .. tostring(elf), vim.log.levels.ERROR)
+        return
+      end
+
+      local file = io.open(elf, "rb")
+      local magic = file and file:read(4)
+      if file then
+        file:close()
+      end
+      if magic ~= "\127ELF" then
+        vim.notify("ESP-IDF: invalid ELF: " .. elf, vim.log.levels.ERROR)
         return
       end
 
