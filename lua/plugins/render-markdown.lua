@@ -13,31 +13,39 @@ return {
     sign = { enabled = false },
     heading = {
       position = "inline",
-      icons = { "◆ ", "◇ ", "✦ ", "✧ ", "· ", "· " },
-      width = "block",
-      left_pad = 1,
-      right_pad = 2,
-      backgrounds = { "RenderMarkdownH1Bg", "RenderMarkdownH2Bg", "RenderMarkdownH3Bg" },
-      foregrounds = { "RenderMarkdownH1", "RenderMarkdownH2", "RenderMarkdownH3" },
+      icons = { "" },
+      backgrounds = { "RenderMarkdownTitle", "RenderMarkdownHeading" },
     },
     code = {
-      width = "block",
+      language = false,
       border = "hide",
-      language_pad = 1,
-      language_border = " ",
       left_pad = 2,
       right_pad = 2,
-      inline_pad = 1,
-      min_width = 28,
     },
-    bullet = { icons = { "•", "◦", "–" } },
+    bullet = { icons = { "•" }, highlight = "Normal" },
     checkbox = {
-      unchecked = { icon = "󰄱 " },
-      checked = { icon = "󰱒 " },
+      unchecked = { icon = "[ ]", highlight = "Normal" },
+      custom = { todo = { rendered = "[-]", highlight = "Normal" } },
+      checked = { icon = "[x]", highlight = "Normal" },
     },
-    quote = { icon = "❯" },
-    pipe_table = { preset = "round", cell = "trimmed", padding = 1 },
+    quote = { icon = "│", highlight = "Comment" },
+    link = { enabled = false },
+    pipe_table = {
+      style = "normal",
+      cell = "trimmed",
+      alignment_indicator = "─",
+      head = "RenderMarkdownHeading",
+      row = "Normal",
+    },
   },
+  config = function(_, opts)
+    local markdown = require("render-markdown")
+    -- Keep GitHub alerts readable without the per-type glyphs and colors.
+    opts.callout = vim.tbl_map(function(alert)
+      return { rendered = alert.raw, highlight = "Normal" }
+    end, markdown.default.callout)
+    markdown.setup(opts)
+  end,
   keys = {
     {
       "<leader>mr",
