@@ -7,28 +7,29 @@ return {
   config = function()
     require("nvim-treesitter").setup()
 
-    require("nvim-treesitter").install({
-      "c",
-      "cpp",
-      "lua",
-      "python",
-      "javascript",
-      "markdown",
-      "markdown_inline",
-      "html",
-      "bash",
-      "query",
-      "vim",
-      "vimdoc",
-    })
+    vim.api.nvim_create_user_command("InstallParsers", function()
+      require("nvim-treesitter").install({
+        "c",
+        "cpp",
+        "lua",
+        "python",
+        "javascript",
+        "markdown",
+        "markdown_inline",
+        "html",
+        "bash",
+        "query",
+        "vim",
+        "vimdoc",
+      })
+    end, { desc = "Install project Treesitter parsers" })
 
     vim.api.nvim_create_autocmd("FileType", {
-      callback = function(args)
-        if vim.bo[args.buf].filetype == "latex" then
-          return
+      callback = function(ev)
+        local lang = vim.treesitter.language.get_lang(vim.bo[ev.buf].filetype)
+        if lang and lang ~= "latex" and vim.treesitter.language.add(lang) then
+          vim.treesitter.start(ev.buf, lang)
         end
-
-        pcall(vim.treesitter.start, args.buf)
       end,
     })
   end,

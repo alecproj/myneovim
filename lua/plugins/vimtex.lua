@@ -9,15 +9,14 @@ return {
       out_dir = "",
       callback = 1,
       continuous = 1,
-      -- executable = 'latexmk',
-      executable = "xelatex",
+      executable = "latexmk",
       hooks = {},
       options = {
         "-verbose",
         "-file-line-error",
         "-synctex=1",
         "-interaction=nonstopmode",
-        "--shell-escape",
+        "-xelatex",
       },
     }
     vim.g.vimtex_view_method = "zathura"
