@@ -9,13 +9,13 @@ return {
     enabled = false,
     latex = { enabled = false },
     yaml = { enabled = false },
-    render_modes = true,
+    render_modes = { "n" },
   },
   keys = {
     {
       "<leader>mr",
-      "<cmd>RenderMarkdown toggle<CR>",
-      desc = "Toggle Markdown rendering",
+      "<cmd>RenderMarkdown buf_toggle<CR>",
+      desc = "Toggle Markdown rendering in buffer",
     },
   },
 }

@@ -87,7 +87,7 @@
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<leader>mr` | Toggle Markdown rendering |
+| Normal | `<leader>mr` | Toggle Markdown rendering in buffer |
 
 ### Clipboard
 
