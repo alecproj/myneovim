@@ -22,8 +22,8 @@ env NVIM_APPNAME=nvim-dev nvim
 Первый запуск загружает lazy.nvim и плагины из GitHub и Codeberg.
 Дождитесь установки в `:Lazy`, выполните `:InstallParsers` и после завершения
 перезапустите профиль. Без парсера остаётся обычная подсветка, если она доступна.
-Для обновления парсеров используйте `:TSUpdate`. LaTeX обслуживает VimTeX
-с latexmk, XeLaTeX и Zathura. Рендер Markdown включается через Space m r.
+Для обновления парсеров используйте `:TSUpdate`.
+Рендер Markdown включается через Space m r.
 
 В fish, bash и tmux запускайте `env NVIM_APPNAME=nvim-dev nvim` из корня проекта.
 Проверьте `:lua for _,k in ipairs({"config","data","state","cache"}) do print(vim.fn.stdpath(k)) end`.

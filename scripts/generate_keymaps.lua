@@ -32,7 +32,6 @@ local leader_groups = {
   { prefix = "<leader>l", name = "LSP / Diagnostics" },
   { prefix = "<leader>d", name = "Debug / DAP" },
   { prefix = "<leader>t", name = "Terminal / Tasks" },
-  { prefix = "<leader>x", name = "LaTeX / VimTeX" },
   { prefix = "<leader>c", name = "Comments" },
   { prefix = "<leader>m", name = "Markdown" },
 }
@@ -97,7 +96,6 @@ local leader_group_order = {
   "LSP / Diagnostics",
   "Debug / DAP",
   "Terminal / Tasks",
-  "LaTeX / VimTeX",
   "Markdown",
   "Clipboard",
 }
@@ -122,7 +120,7 @@ end
 local function normalize_lhs(lhs)
   lhs = lhs:gsub("<Space>", "<leader>"):gsub("<space>", "<leader>"):gsub("<Leader>", "<leader>")
 
-  -- Neovim API may expose <leader>x as a literal leading space: " x".
+  -- Neovim API may expose <leader>f as a literal leading space: " f".
   if lhs:sub(1, 1) == " " then
     lhs = "<leader>" .. lhs:sub(2)
   end

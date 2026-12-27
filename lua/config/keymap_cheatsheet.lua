@@ -18,7 +18,6 @@ local group_icons = {
   ["LSP / Diagnostics"] = "󰒋",
   ["Debug / DAP"] = "󰃤",
   ["Terminal / Tasks"] = "",
-  ["LaTeX / VimTeX"] = "󰙩",
   ["Clipboard"] = "󰅍",
   ["Leap"] = "󰿅",
   ["Window / Terminal"] = "󰖲",

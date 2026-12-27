@@ -83,14 +83,6 @@
 | Normal | `<leader>tr` | Compiler redo |
 | Normal | `<leader>tt` | Compiler results |
 
-### LaTeX / VimTeX
-
-| Mode | Key | Action |
-|---|---|---|
-| Normal | `<leader>xS` | VimTeX stop all |
-| Normal | `<leader>xk` | VimTeX compile single-shot |
-| Normal | `<leader>xs` | VimTeX stop |
-
 ### Markdown
 
 | Mode | Key | Action |

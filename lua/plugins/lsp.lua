@@ -65,6 +65,11 @@ return {
       },
     })
 
+    -- Keep grammar checking for prose and project documentation.
+    vim.lsp.config("ltex", {
+      filetypes = { "gitcommit", "markdown", "org", "rst", "pandoc", "quarto", "rmd", "html", "xhtml", "mail", "text" },
+    })
+
     -- These two upstream configs construct their commands dynamically.
     local commands = { ts_ls = "typescript-language-server", csharp_ls = "csharp-ls" }
     for _, name in ipairs({ "lua_ls", "pyright", "ruff", "ts_ls", "ltex", "clangd", "bashls", "csharp_ls", "qmlls" }) do

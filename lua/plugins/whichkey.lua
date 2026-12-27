@@ -32,7 +32,6 @@ return {
       { "<leader>l", group = "LSP / Diagnostics", icon = "󰒋" },
       { "<leader>d", group = "Debug", icon = "󰃤" },
       { "<leader>t", group = "Terminal / Tasks", icon = "" },
-      { "<leader>x", group = "LaTeX / VimTeX", icon = "󰙩" },
 
       { "<leader>c", group = "Comments" },
       { "<leader>m", group = "Markdown" },
