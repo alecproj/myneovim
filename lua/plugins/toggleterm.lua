@@ -27,6 +27,10 @@ return {
     on_create = function(term)
       require("config.terminal_keys")(term.bufnr)
     end,
+    on_open = function(term)
+      -- Reuse the native tabs on floats and when moving a float back to a split.
+      vim.wo[term.window].winbar = ('%%{%%v:lua.require("toggleterm.ui").winbar(%d)%%}'):format(term.id)
+    end,
     on_close = function(term)
       last_id = term.id
     end,
