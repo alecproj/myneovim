@@ -56,6 +56,8 @@ local non_leader_groups = {
       ["K"] = true,
       ["<C-K>"] = true,
       ["[d"] = true,
+      ["[t"] = true,
+      ["]t"] = true,
       ["]d"] = true,
     },
   },

@@ -26,6 +26,7 @@
 | Normal | `<leader>fg` | Live grep |
 | Normal | `<leader>fh` | Help tags |
 | Normal | `<leader>fs` | Document symbols |
+| Normal | `<leader>ft` | Find project TODO comments |
 | Normal | `<leader>fw` | Grep word under cursor |
 
 ### Buffers
@@ -68,9 +69,11 @@
 |---|---|---|
 | Normal | `<leader>gN` | Previous git hunk |
 | Normal | `<leader>gb` | Git blame line |
+| Normal | `<leader>gd` | Diff file against index |
 | Normal | `<leader>gn` | Next git hunk |
 | Normal | `<leader>gp` | Preview git hunk |
-| Normal | `<leader>gr` | Reset git hunk |
+| Normal | `<leader>gr` | Confirm reset of saved hunk |
+| Normal | `<leader>gs` | Stage or unstage current hunk |
 
 ### LSP / Diagnostics
 
@@ -78,9 +81,11 @@
 |---|---|---|
 | Normal | `<leader>lD` | Open diagnostic float |
 | Normal | `<leader>la` | Code action |
+| Normal | `<leader>lb` | Buffer diagnostics |
 | Normal | `<leader>ld` | Diagnostics to location list |
 | Normal | `<leader>lf` | Format buffer |
 | Normal | `<leader>ln` | Rename symbol |
+| Normal | `<leader>lp` | Workspace diagnostics |
 | Select | `<leader>la` | Code action |
 | Visual | `<leader>la` | Code action |
 
@@ -155,7 +160,9 @@
 | Normal | `<C-K>` | Signature help |
 | Normal | `K` | Hover documentation |
 | Normal | `[d` | Previous diagnostic |
+| Normal | `[t` | Previous TODO comment |
 | Normal | `]d` | Next diagnostic |
+| Normal | `]t` | Next TODO comment |
 | Normal | `gD` | Go to declaration |
 | Normal | `gd` | Go to definition |
 | Normal | `gi` | Go to implementation |
