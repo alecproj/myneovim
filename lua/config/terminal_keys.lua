@@ -16,11 +16,16 @@ local function replace(term)
   local active = current()
   if term:is_open() then
     term:focus()
-    vim.cmd.startinsert()
   else
     active:close()
     term:open(nil, active.direction)
   end
+  -- Closing the previous window queues stopinsert in ToggleTerm.
+  vim.schedule(function()
+    if term:is_focused() then
+      vim.cmd.startinsert()
+    end
+  end)
 end
 
 local function cycle(step)
