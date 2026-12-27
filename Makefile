@@ -1,4 +1,4 @@
 .PHONY: keymaps
 
 keymaps:
-	nvim --headless -u init.lua +'luafile scripts/generate_keymaps.lua' +qa
+	env NVIM_APPNAME=nvim-dev nvim --headless -u NONE -i NONE -n -l scripts/generate_keymaps.lua

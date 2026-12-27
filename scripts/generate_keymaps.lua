@@ -1,8 +1,24 @@
-local output_path = vim.fn.stdpath("config") .. "/KEYMAPS.md"
+-- Read declarations without bootstrapping lazy, running plugin setup or contacting servers.
+assert(vim.env.NVIM_APPNAME == "nvim-dev")
+local root = vim.fn.getcwd()
+local output_path = root .. "/KEYMAPS.md"
+vim.opt.rtp:prepend(root)
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+require("config.keymaps")
+require("config.lsp_keys")(0)
+for _, path in ipairs(vim.fn.glob("lua/plugins/*.lua", false, true)) do
+  local spec = dofile(path)
+  if spec.enabled ~= false then
+    for _, key in ipairs(spec.keys or {}) do
+      vim.keymap.set(key.mode or "n", key[1], key[2], { desc = key.desc })
+    end
+  end
+end
 
 local modes = {
   n = "Normal",
-  v = "Visual",
+  s = "Select",
   x = "Visual",
   i = "Insert",
   t = "Terminal",
@@ -17,7 +33,8 @@ local leader_groups = {
   { prefix = "<leader>d", name = "Debug / DAP" },
   { prefix = "<leader>t", name = "Terminal / Tasks" },
   { prefix = "<leader>x", name = "LaTeX / VimTeX" },
-  { prefix = "<leader>a", name = "AI / opencode" },
+  { prefix = "<leader>c", name = "Comments" },
+  { prefix = "<leader>m", name = "Markdown" },
 }
 
 local non_leader_groups = {
@@ -25,18 +42,18 @@ local non_leader_groups = {
     name = "Core",
     keys = {
       ["jj"] = true,
-      ["<C-c>"] = true,
+      ["ic"] = true,
     },
   },
   {
     name = "LSP / Diagnostics",
     keys = {
       ["gd"] = true,
-      ["gr"] = true,
+      ["grr"] = true,
       ["gD"] = true,
       ["gi"] = true,
       ["K"] = true,
-      ["<C-k>"] = true,
+      ["<C-K>"] = true,
       ["[d"] = true,
       ["]d"] = true,
     },
@@ -65,6 +82,7 @@ local non_leader_groups = {
   {
     name = "Buffers",
     keys = {
+      ["<C-I>"] = true,
       ["<Tab>"] = true,
       ["<S-Tab>"] = true,
     },
@@ -80,7 +98,7 @@ local leader_group_order = {
   "Debug / DAP",
   "Terminal / Tasks",
   "LaTeX / VimTeX",
-  "AI / opencode",
+  "Markdown",
   "Clipboard",
 }
 
@@ -93,82 +111,16 @@ local non_leader_group_order = {
   "Window / Terminal",
 }
 
-local supplemental_entries = {
-  -- Buffer-local LSP mappings are created only after LspAttach,
-  -- so headless generation usually cannot see them.
-  {
-    section = "Non-leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "gD",
-    desc = "Go to declaration",
-  },
-  {
-    section = "Non-leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "gi",
-    desc = "Go to implementation",
-  },
-  {
-    section = "Non-leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "K",
-    desc = "Hover documentation",
-  },
-  {
-    section = "Non-leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "<C-k>",
-    desc = "Signature help",
-  },
-  {
-    section = "Leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "<leader>ln",
-    desc = "Rename symbol",
-  },
-  {
-    section = "Leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n/v",
-    mode_name = "Normal / Visual",
-    lhs = "<leader>la",
-    desc = "Code action",
-  },
-  {
-    section = "Leader keymaps",
-    group = "LSP / Diagnostics",
-    mode = "n",
-    mode_name = "Normal",
-    lhs = "<leader>lf",
-    desc = "Format buffer",
-  },
-}
-
 local function has_cyrillic(value)
-  return type(value) == "string" and value:find("[А-Яа-яЁё]") ~= nil
+  return type(value) == "string" and vim.fn.match(value, "[А-Яа-яЁё]") >= 0
 end
 
 local function markdown_escape(value)
-  return tostring(value)
-    :gsub("\\", "\\\\")
-    :gsub("|", "\\|")
+  return tostring(value):gsub("\\", "\\\\"):gsub("|", "\\|")
 end
 
 local function normalize_lhs(lhs)
-  lhs = lhs
-    :gsub("<Space>", "<leader>")
-    :gsub("<space>", "<leader>")
-    :gsub("<Leader>", "<leader>")
+  lhs = lhs:gsub("<Space>", "<leader>"):gsub("<space>", "<leader>"):gsub("<Leader>", "<leader>")
 
   -- Neovim API may expose <leader>x as a literal leading space: " x".
   if lhs:sub(1, 1) == " " then
@@ -187,7 +139,7 @@ local function get_leader_group(lhs, desc)
     return "Clipboard"
   end
 
-  if lhs == "<leader>w" or lhs == "<leader>q" or lhs == "<leader>wq" or lhs == "<leader>h" or lhs == "<leader>?" then
+  if lhs == "<leader>w" or lhs == "<leader>q" or lhs == "<leader>W" or lhs == "<leader>h" or lhs == "<leader>/" then
     return "Core"
   end
 
@@ -245,7 +197,8 @@ local function should_drop(mapping, lhs, desc)
   end
 
   -- Default/comment/textobject mappings from plugins; not part of this keymap refactor.
-  if desc == "Toggle comment"
+  if
+    desc == "Toggle comment"
     or desc == "Toggle comment line"
     or desc == "Comment textobject"
     or desc:find("Select .*node")
@@ -290,7 +243,9 @@ local function collect_keymaps()
   local seen = {}
 
   for mode, mode_name in pairs(modes) do
-    for _, mapping in ipairs(vim.api.nvim_get_keymap(mode)) do
+    local mappings = vim.api.nvim_get_keymap(mode)
+    vim.list_extend(mappings, vim.api.nvim_buf_get_keymap(0, mode))
+    for _, mapping in ipairs(mappings) do
       local lhs = normalize_lhs(mapping.lhs)
       local desc = mapping.desc
 
@@ -314,14 +269,6 @@ local function collect_keymaps()
           end
         end
       end
-    end
-  end
-
-  for _, entry in ipairs(supplemental_entries) do
-    local key = make_seen_key(entry)
-    if not seen[key] then
-      seen[key] = true
-      table.insert(entries, entry)
     end
   end
 

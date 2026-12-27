@@ -19,7 +19,6 @@ local group_icons = {
   ["Debug / DAP"] = "󰃤",
   ["Terminal / Tasks"] = "",
   ["LaTeX / VimTeX"] = "󰙩",
-  ["AI / opencode"] = "󰚩",
   ["Clipboard"] = "󰅍",
   ["Leap"] = "󰿅",
   ["Window / Terminal"] = "󰖲",
@@ -74,8 +73,7 @@ local function truncate(value, max_width)
   local result = ""
   local width = 0
 
-  for _, codepoint in utf8.codes(value) do
-    local char = utf8.char(codepoint)
+  for _, char in ipairs(vim.fn.split(value, [[\zs]])) do
     local char_width = display_width(char)
 
     if width + char_width > max_width - 1 then
@@ -113,17 +111,15 @@ end
 local function normalize_key(value)
   value = value or ""
 
-  value = value
-    :gsub("<Leader>", "<leader>")
-    :gsub("<C%-([A-Z])>", function(key)
-      return "<C-" .. key:lower() .. ">"
-    end)
+  value = value:gsub("<Leader>", "<leader>"):gsub("<C%-([A-Z])>", function(key)
+    return "<C-" .. key:lower() .. ">"
+  end)
 
   if value:sub(1, 8) == "<leader>" then
     local suffix = value:sub(9)
     local parts = { "<leader>" }
 
-    for char in suffix:gmatch(".") do
+    for _, char in ipairs(vim.fn.split(suffix, [[\zs]])) do
       table.insert(parts, char)
     end
 
@@ -176,19 +172,8 @@ local function parse_keymaps(lines)
 end
 
 local function mode_badge(mode)
-  if mode == "Visual" then
-    return "[v]"
-  end
-
-  if mode == "Terminal" then
-    return "[t]"
-  end
-
-  if mode == "Normal / Visual" then
-    return "[n/v]"
-  end
-
-  return ""
+  local badges = { Visual = "[x]", Select = "[s]", Terminal = "[t]", Insert = "[i]", Operator = "[o]" }
+  return badges[mode] or ""
 end
 
 local function rendered_line(text, highlights)
@@ -237,27 +222,33 @@ local function make_group_block(group, width)
   local icon = group_icons[group.name] or "•"
   local title = icon .. "  " .. group.name
   local title_line = pad_right(title, width)
-  local key_width = 18
+  local key_width = math.min(15, math.floor(width / 2))
 
-  table.insert(lines, rendered_line(title_line, {
-    {
-      group = "KeymapCheatsheetGroup",
-      start_col = 0,
-      end_col = #title,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(title_line, {
+      {
+        group = "KeymapCheatsheetGroup",
+        start_col = 0,
+        end_col = #title,
+      },
+    })
+  )
 
   local rule_display_width = math.min(display_width(title) + 6, width)
   local rule = string.rep("─", rule_display_width)
   local rule_line = pad_right(rule, width)
 
-  table.insert(lines, rendered_line(rule_line, {
-    {
-      group = "KeymapCheatsheetRule",
-      start_col = 0,
-      end_col = #rule,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(rule_line, {
+      {
+        group = "KeymapCheatsheetRule",
+        start_col = 0,
+        end_col = #rule,
+      },
+    })
+  )
 
   for _, item in ipairs(group.items) do
     local key = normalize_key(item.key)
@@ -271,7 +262,7 @@ local function make_group_block(group, width)
       action_width = action_width - display_width(badge) - 1
     end
 
-    local action = truncate(item.action, math.max(action_width, 10))
+    local action = truncate(item.action, math.max(action_width, 1))
     local text
 
     if badge ~= "" then
@@ -283,7 +274,7 @@ local function make_group_block(group, width)
     local highlights = {}
 
     local key_start = #prefix
-    local key_end = key_start + #key
+    local key_end = key_start + #vim.trim(key_text)
     add_span(highlights, "KeymapCheatsheetKey", key_start, key_end)
 
     local action_start = #prefix + #key_text + 1
@@ -331,28 +322,35 @@ end
 local function render_section(title, groups, total_width)
   local lines = {}
   local gap = 6
-  local column_width = math.floor((total_width - gap) / 2)
+  local columns = total_width >= 102 and 2 or 1
+  local column_width = columns == 2 and math.floor((total_width - gap) / 2) or total_width
 
   table.insert(lines, rendered_line(""))
 
-  table.insert(lines, rendered_line(title, {
-    {
-      group = "KeymapCheatsheetSection",
-      start_col = 0,
-      end_col = #title,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(title, {
+      {
+        group = "KeymapCheatsheetSection",
+        start_col = 0,
+        end_col = #title,
+      },
+    })
+  )
 
   local rule_display_width = math.min(display_width(title) + 10, total_width)
   local rule = string.rep("═", rule_display_width)
 
-  table.insert(lines, rendered_line(rule, {
-    {
-      group = "KeymapCheatsheetRule",
-      start_col = 0,
-      end_col = #rule,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(rule, {
+      {
+        group = "KeymapCheatsheetRule",
+        start_col = 0,
+        end_col = #rule,
+      },
+    })
+  )
 
   table.insert(lines, rendered_line(""))
 
@@ -360,16 +358,19 @@ local function render_section(title, groups, total_width)
 
   while index <= #groups do
     local left = make_group_block(groups[index], column_width)
-    local right = {}
+    if columns == 1 then
+      vim.list_extend(lines, left)
+    else
+      local right = {}
+      if groups[index + 1] then
+        right = make_group_block(groups[index + 1], column_width)
+      end
 
-    if groups[index + 1] then
-      right = make_group_block(groups[index + 1], column_width)
+      append_two_columns(lines, left, right, column_width, gap)
     end
-
-    append_two_columns(lines, left, right, column_width, gap)
     table.insert(lines, rendered_line(""))
 
-    index = index + 2
+    index = index + columns
   end
 
   return lines
@@ -387,21 +388,27 @@ local function build_lines(data, total_width)
   local source_start = source:find(vim.pesc(source_text)) or 1
   local hint_start = hint:find(vim.pesc(hint_text)) or 1
 
-  table.insert(lines, rendered_line(source, {
-    {
-      group = "KeymapCheatsheetMuted",
-      start_col = source_start - 1,
-      end_col = source_start - 1 + #source_text,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(source, {
+      {
+        group = "KeymapCheatsheetMuted",
+        start_col = source_start - 1,
+        end_col = source_start - 1 + #source_text,
+      },
+    })
+  )
 
-  table.insert(lines, rendered_line(hint, {
-    {
-      group = "KeymapCheatsheetMuted",
-      start_col = hint_start - 1,
-      end_col = hint_start - 1 + #hint_text,
-    },
-  }))
+  table.insert(
+    lines,
+    rendered_line(hint, {
+      {
+        group = "KeymapCheatsheetMuted",
+        start_col = hint_start - 1,
+        end_col = hint_start - 1 + #hint_text,
+      },
+    })
+  )
 
   table.insert(lines, rendered_line(""))
 
@@ -571,7 +578,7 @@ function M.open()
 
   vim.keymap.set("n", "q", close, vim.tbl_extend("force", map_opts, { desc = "Close cheatsheet" }))
   vim.keymap.set("n", "<Esc>", close, vim.tbl_extend("force", map_opts, { desc = "Close cheatsheet" }))
-  vim.keymap.set("n", "<leader>?", close, vim.tbl_extend("force", map_opts, { desc = "Close cheatsheet" }))
+  vim.keymap.set("n", "<leader>/", close, vim.tbl_extend("force", map_opts, { desc = "Close cheatsheet" }))
 
   vim.keymap.set("n", "j", "j", map_opts)
   vim.keymap.set("n", "k", "k", map_opts)

@@ -9,10 +9,11 @@
 
 | Mode | Key | Action |
 |---|---|---|
+| Normal | `<leader>/` | Open keymap cheatsheet |
+| Normal | `<leader>W` | Save and quit |
 | Normal | `<leader>h` | Clear search highlight |
 | Normal | `<leader>q` | Quit window |
 | Normal | `<leader>w` | Save file |
-| Normal | `<leader>wq` | Save and quit |
 
 ### Files / Search
 
@@ -53,10 +54,12 @@
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>lD` | Open diagnostic float |
+| Normal | `<leader>la` | Code action |
 | Normal | `<leader>ld` | Diagnostics to location list |
 | Normal | `<leader>lf` | Format buffer |
 | Normal | `<leader>ln` | Rename symbol |
-| Normal / Visual | `<leader>la` | Code action |
+| Select | `<leader>la` | Code action |
+| Visual | `<leader>la` | Code action |
 
 ### Debug / DAP
 
@@ -88,30 +91,43 @@
 | Normal | `<leader>xk` | VimTeX compile single-shot |
 | Normal | `<leader>xs` | VimTeX stop |
 
-### AI / opencode
+### Markdown
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<leader>aa` | Ask opencode |
-| Normal | `<leader>al` | Add line to opencode |
-| Normal | `<leader>ao` | Toggle opencode |
-| Normal | `<leader>ar` | Add range to opencode |
-| Normal | `<leader>ax` | Execute opencode action |
+| Normal | `<leader>mr` | Toggle Markdown rendering |
 
 ### Clipboard
 
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>p` | Paste from system clipboard |
-| Visual | `<leader>y` | Yank to system clipboard |
+| Select | `<leader>y` | Yank to system clipboard |
 | Visual | `<leader>y` | Yank to system clipboard |
 
+### Comments
+
+| Mode | Key | Action |
+|---|---|---|
+| Normal | `<leader>c` | Comment motion |
+| Normal | `<leader>cl` | Comment line |
+| Visual | `<leader>c` | Comment selection |
+
 ## Non-leader keymaps
+
+### Core
+
+| Mode | Key | Action |
+|---|---|---|
+| Insert | `jj` | Exit insert mode |
+| Operator | `ic` | Comment chunk |
+| Visual | `ic` | Comment chunk |
 
 ### Buffers
 
 | Mode | Key | Action |
 |---|---|---|
+| Normal | `<C-I>` | Jump forward |
 | Normal | `<S-Tab>` | Previous buffer |
 | Normal | `<Tab>` | Next buffer |
 
@@ -119,14 +135,14 @@
 
 | Mode | Key | Action |
 |---|---|---|
-| Normal | `<C-k>` | Signature help |
+| Normal | `<C-K>` | Signature help |
 | Normal | `K` | Hover documentation |
 | Normal | `[d` | Previous diagnostic |
 | Normal | `]d` | Next diagnostic |
 | Normal | `gD` | Go to declaration |
 | Normal | `gd` | Go to definition |
 | Normal | `gi` | Go to implementation |
-| Normal | `gr` | Go to references |
+| Normal | `grr` | Go to references |
 
 ### Debug / DAP
 
@@ -145,6 +161,12 @@
 | Normal | `S` | Leap backward |
 | Normal | `gs` | Leap from window |
 | Normal | `s` | Leap forward |
+| Operator | `S` | Leap backward |
+| Operator | `gs` | Leap from window |
+| Operator | `s` | Leap forward |
+| Visual | `S` | Leap backward |
+| Visual | `gs` | Leap from window |
+| Visual | `s` | Leap forward |
 
 ### Window / Terminal
 
