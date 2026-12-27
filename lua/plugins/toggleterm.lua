@@ -17,8 +17,10 @@ return {
     { "<F3>", function()
       local _, term = require("toggleterm.terminal").identify()
       if term then
-        vim.cmd.stopinsert()
         term:close()
+        if vim.bo.buftype ~= "terminal" then
+          vim.schedule(vim.cmd.stopinsert)
+        end
       end
     end, mode = { "t", "n" }, desc = "Hide ToggleTerm" },
   },
