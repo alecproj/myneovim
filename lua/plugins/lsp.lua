@@ -42,6 +42,17 @@ return {
     })
 
     vim.lsp.config("ruff", {
+      handlers = {
+        ["textDocument/diagnostic"] = function(err, params, ctx)
+          if params and params.items and vim.lsp.is_enabled("pyright") then
+            -- Ruff always reports parser errors, even with lint.ignore.
+            params.items = vim.tbl_filter(function(d)
+              return d.code ~= "invalid-syntax" and d.code ~= "F821"
+            end, params.items)
+          end
+          vim.lsp.diagnostic.on_diagnostic(err, params, ctx)
+        end,
+      },
       on_attach = function(client)
         client.server_capabilities.hoverProvider = false
       end,
@@ -52,9 +63,6 @@ return {
         local path = require("config.python").interpreter(config.root_dir or vim.fn.getcwd())
         if path ~= "" then
           config.settings.python.pythonPath = path
-        end
-        if vim.fn.executable("ruff") == 1 then
-          config.settings.python.analysis.diagnosticSeverityOverrides.reportUndefinedVariable = "none"
         end
       end,
       settings = {

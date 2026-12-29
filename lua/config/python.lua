@@ -25,7 +25,8 @@ function M.setup()
   local function adapter(callback, config)
     resolve(function(spec)
       if spec.type == "executable" and vim.fn.executable(spec.command) == 0 then
-        local path = vim.fs.dirname(project_python()) .. "/debugpy-adapter"
+        local interpreter = project_python()
+        local path = interpreter ~= "" and vim.fs.dirname(interpreter) .. "/debugpy-adapter" or ""
         if vim.fn.executable(path) == 0 then
           return vim.notify("Install debugpy via Mason or the project venv", vim.log.levels.WARN)
         end
