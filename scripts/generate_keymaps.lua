@@ -6,6 +6,7 @@ vim.opt.rtp:prepend(root)
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 require("config.keymaps")
+vim.bo.filetype = "cpp"
 require("config.lsp_keys")(0)
 require("config.terminal_keys")(0)
 for _, path in ipairs(vim.fn.glob("lua/plugins/*.lua", false, true)) do
@@ -37,6 +38,7 @@ local leader_groups = {
   { prefix = "<leader>t", name = "Terminal / Tasks" },
   { prefix = "<leader>c", name = "Comments" },
   { prefix = "<leader>m", name = "Markdown" },
+  { prefix = "<leader>u", name = "Translation" },
 }
 
 local non_leader_groups = {
@@ -51,6 +53,7 @@ local non_leader_groups = {
     name = "LSP / Diagnostics",
     keys = {
       ["gd"] = true,
+      ["gy"] = true,
       ["grr"] = true,
       ["gD"] = true,
       ["gi"] = true,
@@ -104,6 +107,7 @@ local leader_group_order = {
   "Debug / DAP",
   "Terminal / Tasks",
   "Markdown",
+  "Translation",
   "Clipboard",
 }
 

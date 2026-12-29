@@ -37,6 +37,7 @@ return {
 
       { "<leader>c", group = "Comments" },
       { "<leader>m", group = "Markdown" },
+      { "<leader>u", group = "Translation" },
       { "<leader>w", desc = "Save file", icon = "󰆓" },
       { "<leader>q", desc = "Quit window", icon = "󰗼" },
       { "<leader>h", desc = "Clear search highlight", icon = "󰎟" },

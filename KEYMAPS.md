@@ -20,11 +20,13 @@
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>fE` | Neo-tree left |
+| Normal | `<leader>fS` | Workspace symbols |
 | Normal | `<leader>fb` | Recent file buffers (MRU) |
 | Normal | `<leader>fe` | Neo-tree float |
 | Normal | `<leader>ff` | Find files |
 | Normal | `<leader>fg` | Live grep |
 | Normal | `<leader>fh` | Help tags |
+| Normal | `<leader>fo` | Toggle file outline |
 | Normal | `<leader>fs` | Document symbols |
 | Normal | `<leader>ft` | Find project TODO comments |
 | Normal | `<leader>fw` | Grep word under cursor |
@@ -83,9 +85,13 @@
 | Normal | `<leader>lD` | Open diagnostic float |
 | Normal | `<leader>la` | Code action |
 | Normal | `<leader>lb` | Buffer diagnostics |
+| Normal | `<leader>lc` | Toggle code context |
 | Normal | `<leader>ld` | Diagnostics to location list |
 | Normal | `<leader>lf` | Format buffer |
+| Normal | `<leader>lh` | Switch source/header |
+| Normal | `<leader>li` | Incoming calls |
 | Normal | `<leader>ln` | Rename symbol |
+| Normal | `<leader>lo` | Outgoing calls |
 | Normal | `<leader>lp` | Workspace diagnostics |
 | Select | `<leader>la` | Code action |
 | Visual | `<leader>la` | Code action |
@@ -100,6 +106,7 @@
 | Normal | `<leader>dc` | DAP continue |
 | Normal | `<leader>di` | DAP step into |
 | Normal | `<leader>do` | DAP step over |
+| Normal | `<leader>dp` | Debug Python file |
 | Normal | `<leader>dt` | DAP terminate |
 
 ### Terminal / Tasks
@@ -120,6 +127,18 @@
 | Mode | Key | Action |
 |---|---|---|
 | Normal | `<leader>mr` | Toggle Markdown rendering in buffer |
+
+### Translation
+
+| Mode | Key | Action |
+|---|---|---|
+| Normal | `<leader>uE` | Enter phrase RU to EN |
+| Normal | `<leader>uR` | Enter phrase EN to RU |
+| Normal | `<leader>ue` | Translate RU to EN |
+| Normal | `<leader>ur` | Translate EN to RU |
+| Normal | `<leader>ux` | Cancel translation |
+| Visual | `<leader>ue` | Translate RU to EN |
+| Visual | `<leader>ur` | Translate EN to RU |
 
 ### Clipboard
 
@@ -169,6 +188,7 @@
 | Normal | `gd` | Go to definition |
 | Normal | `gi` | Go to implementation |
 | Normal | `grr` | Go to references |
+| Normal | `gy` | Go to type definition |
 
 ### Debug / DAP
 

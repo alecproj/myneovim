@@ -143,6 +143,179 @@ Ctrl-H/L/K/C передаются приложению. Функциональн
   плагины вызывают устаревшие API (`vim.F.if_nil` и после запуска Compiler
   `vim.validate` в Overseer). Перепроверяйте Compiler и закреплённый Overseer вместе.
 
+### Установка по профилям
+
+Команды для подготовки машины выполняйте самостоятельно по необходимости.
+Проверьте `nvim --version` (≥ 0.12.7) и `tree-sitter --version` (≥ 0.26.1).
+Если в репозитории Ubuntu версия старее или пакета нет, используйте готовые
+архивы [Neovim](https://github.com/neovim/neovim/releases) и
+[CLI](https://github.com/tree-sitter/tree-sitter/releases) в пользовательском PATH.
+Для поиска нужен ripgrep. Загрузка плагинов и грамматик требует сети при установке.
+Фоновая проверка обновлений lazy отключена.
+
+```sh
+# Arch, база
+sudo pacman -S --needed neovim git make ripgrep gcc tar curl tree-sitter-cli
+# Ubuntu, база плюс nvim и tree-sitter подходящей версии
+sudo apt install git make ripgrep build-essential tar curl
+# Arch, по выбору
+sudo pacman -S --needed clang cmake ninja arm-none-eabi-gcc arm-none-eabi-newlib python nodejs
+# Ubuntu, по выбору
+sudo apt install clangd clang-format cmake ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib python3-venv nodejs npm
+```
+
+Внутри nvim-dev можно выбрать отдельных поставщиков через `:Mason` или
+`:MasonInstall pyright ruff debugpy lua-language-server stylua`. Для установки
+Pyright через Mason нужны npm и Node.js. Для debugpy нужен Python с venv.
+Mason добавляет свой bin в PATH процесса. Проверяйте `:echo exepath('clangd')`
+и перезапускайте профиль после установки. Ещё вариант для Python из корня проекта
+в sh/bash на обеих системах
+
+```sh
+python3 -m venv .venv    # только для нового окружения
+.venv/bin/python -m pip install debugpy ruff pyright
+env PATH="$PWD/.venv/bin:$PATH" NVIM_APPNAME=nvim-dev nvim
+```
+
+### C и C++
+
+Сначала проверьте `:checkhealth vim.lsp` и `:echo exepath('clangd')`.
+Для доверенного проекта с Makefiles или Ninja используйте существующую базу
+активного target. Команды для отдельного примера с CMake
+
+```sh
+cmake --list-presets
+# Если подходит существующий configure preset, вместо debug подставьте его имя
+cmake --preset debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+# Вариант без preset для нового тестового проекта
+cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+clangd --check="$PWD/src/main.cpp" --compile-commands-dir="$PWD/build" --query-driver=/usr/bin/arm-none-eabi-gcc,/usr/bin/arm-none-eabi-g++
+```
+
+clangd ищет compile_commands.json в родительских каталогах и build. Для
+`out/debug`, ESP-IDF или нескольких preset укажите точный binaryDir на один запуск
+`env NVIM_CLANGD_BUILD="$PWD/out/debug" NVIM_APPNAME=nvim-dev nvim`.
+Путь действует на весь процесс, открывайте один target в одном экземпляре.
+При отсутствии файла остаётся обычный поиск clangd. Сверьте строку Compile command
+для конкретного .cpp, каталог, -D, -I, -std (возможен стандарт драйвера по умолчанию),
+-mcpu, -mthumb, системные include и target. Для заголовка важен выбранный
+translation unit. Проверьте проектный .clangd, генерацию заголовков и актуальность
+базы после смены preset. Доступ для извлечения include и target есть только у двух
+точных системных путей ARM выше. Для другого toolchain сначала проверьте абсолютный
+путь и владельца. Подробный вывод доступен через локальный --check, в редакторе
+установлен --log=error.
+
+`gd` определение, `gD` декларация, `gy` определение типа, `gi` реализация,
+`grr` ссылки, `K` справка, `Ctrl-k` сигнатура, `Space l i/o` входящие/исходящие
+вызовы, `Space l h` переключение исходника и заголовка через clangd.
+`Ctrl-o` возвращает после перехода. Если Tab совпадает с Ctrl-I,
+для движения вперёд выполните `:execute "normal! \<C-I>"`.
+Для зависимого вызова в CRTP проверьте также конкретный объект и инстанцирование.
+При неизвестном T clangd может показать пустой список или угадать одноимённый метод
+другого класса. `Space f S` ищет символы workspace, `Space f s` символы файла,
+`Space f w` слово, `Space f g` текст от текущего каталога. `Space f o` открывает
+структуру Aerial, `Space l c` переключает до трёх строк контекста Treesitter.
+
+### Python, Lua, Dart и форматирование
+
+Pyright использует basic и настройки проекта (pyrightconfig.json или
+`[tool.pyright]` в pyproject.toml). Для мягкого режима проекта можно задать
+`typeCheckingMode = "off"`, `reportMissingImports = "error"` и
+`reportUndefinedVariable = "error"`. Если Pyright включён, он отвечает за синтаксис
+и неопределённые имена. В ответах Ruff отфильтровываются invalid-syntax и F821.
+При запуске только с Ruff обе проверки доступны.
+Ruff отвечает за lint и organize imports через `Space l a`, Pyright за типы,
+импорты модулей и hover. Конфигурация проекта может менять список проверок.
+Порядок поиска Python — .venv, venv у корня, VIRTUAL_ENV, CONDA_PREFIX и python3
+из PATH. Для нестандартного пути есть `:LspPyrightSetPythonPath /path/bin/python`.
+`Space d p` запускает сохранённый Python-файл, `Space d b` ставит breakpoint.
+Адаптер ищется в PATH (включая Mason) и рядом с выбранным Python.
+Для .vscode/launch.json поддержаны python и debugpy. Запускайте отладку
+из доверенного проекта.
+
+`Space l f` вручную форматирует буфер через Conform. C/C++ использует clang-format
+с поиском .clang-format от файла вверх, Python — ruff format, Lua — stylua,
+Dart — dart format. `:ConformInfo` показывает доступность. Автоформатирование
+при записи выключено. Lazydev подгружает библиотеки Neovim для LuaLS.
+Для Dart достаточно dart из SDK в PATH. Отдельные интеграции CMake и neotest
+имеет смысл добавить при необходимости выбирать пресеты или тесты по имени.
+Сборку и задачи пока выполняют Compiler и Overseer. Для shellcheck можно использовать
+bash-language-server с установленным shellcheck.
+
+## Перевод
+
+`Space u r` переводит EN → RU, `Space u e` RU → EN. В Normal берётся слово
+под курсором, в Visual выделенный фрагмент. Разбираются getActiveConversions,
+ADCOverrun и race_condition. Для ввода фразы используйте `Space u R` (EN → RU)
+или `Space u E` (RU → EN). Новый запрос отменяет предыдущий, `Space u x`
+прерывает ожидание. В окне результата `y` копирует в безымянный регистр,
+`q` закрывает окно. Вставить можно обычным `p`. Для переименования остаётся
+`Space l n`.
+
+Задайте переменные в окружении перед запуском. Для уже работающего локального
+Ollama выберите установленную локальную multilingual instruct модель (для начала
+1–4B). Имена видны в `ollama list`. Пример для sh/bash после задания переменной model
+
+```sh
+env NVIM_APPNAME=nvim-dev NVIM_OLLAMA_MODEL="$model" NVIM_OLLAMA_URL=http://127.0.0.1:11434 nvim
+```
+
+URL опционален, принимаются HTTP на 127.0.0.1 или localhost с портом.
+Для HTTP нужен curl с --json (≥ 7.82 для Ollama).
+[Ollama generate](https://docs.ollama.com/api/generate) получает до 2048 байт
+текста, num_ctx 2048 и num_predict 256, keep_alive 0 освобождает модель
+после ответа. Холодный запуск на CPU может занять время. Таймаут 15 с
+меняется через `:lua vim.g.translate_timeout_ms = 30000`. Отмена останавливает
+клиент. Сервер может закончить ранее принятый запрос. Проверяйте термины вручную.
+
+Приоритет у `NVIM_TRANSLATE_CMD`. Укажите абсолютный путь к локальному
+исполняемому файлу без shell-аргументов. Он получает коды исходного и целевого
+языка в argv, UTF-8 во stdin, возвращает перевод в stdout и код 0.
+Пример для отдельного venv для Argos. После установки библиотеки отдельно добавьте оба пакета
+ru→en и en→ru через [Argos Translate](https://github.com/argosopentech/argos-translate#python-library)
+
+```sh
+python3 -m venv ~/.venvs/argos
+~/.venvs/argos/bin/pip install argostranslate
+cat > ~/.venvs/argos/bin/translate-local <<'PY'
+#!/bin/sh
+exec "$(dirname "$0")/python" -c 'import sys, argostranslate.translate as t
+print(t.translate(sys.stdin.read(), sys.argv[1], sys.argv[2]))' "$@"
+PY
+chmod +x ~/.venvs/argos/bin/translate-local
+env NVIM_TRANSLATE_CMD="$HOME/.venvs/argos/bin/translate-local" NVIM_APPNAME=nvim-dev nvim
+```
+
+Без локальной настройки или при ошибке появляется выбор с исходным текстом.
+Только `Translate online` отправляет показанный фрагмент через HTTPS GET
+в [MyMemory](https://mymemory.translated.net/doc/spec.php). Текст входит в URL
+и может сохраняться сервисом. Для закрытого кода выбирайте Cancel.
+Лимит q — 500 байт UTF-8, [анонимная квота](https://mymemory.translated.net/doc/usagelimits.php)
+5000 символов в сутки. Запросы выполняются по одному, без автоматического
+разбиения и повторной отправки. Локальные команды и модель выбирайте с учётом
+их собственной политики доступа к сети.
+
+Для проверки командного протокола подойдёт временный скрипт с
+`printf '%s → %s ' "$1" "$2"` и `cat`. Он возвращает исходную строку
+и направление. Для проверки таймаута замените тело на `exec sleep 20`.
+Проверяйте выбор онлайн на общедоступном тексте.
+
+## Откат пробного профиля
+
+Закройте nvim-dev и запускайте обычный `nvim`. Чтобы отключить ссылку,
+выполните из checkout в sh/bash
+
+```sh
+link="${XDG_CONFIG_HOME:-$HOME/.config}/nvim-dev"
+if [ -L "$link" ] && [ "$(readlink -f "$link")" = "$PWD" ]; then
+  unlink "$link"
+fi
+```
+
+Данные nvim-dev сохраняются. Для сравнения с этапом 2 можно создать отдельный
+checkout командой `git worktree add --detach ../nvim-stage2 ccc56df` и направить
+на него ссылку nvim-dev после закрытия профиля.
+
 ## Воспроизводимость
 
 `:Lazy restore` восстанавливает ревизии из lazy-lock.json. Обновляйте выбранный
