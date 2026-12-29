@@ -1,15 +1,26 @@
+local c = require("config.palette")
+
 return {
   "navarasu/onedark.nvim",
   lazy = false,
   priority = 1100,
   opts = {
-    transparent = false,
+    transparent = true,
+    style = 'darker',
+    colors = {
+      fg = c.text,
+      grey = c.grey, 
+    },
     highlights = {
-      RenderMarkdownTitle = { fg = "#e6edf3", fmt = "bold" },
-      -- Treesitter colors table header cells independently of the rendered borders.
-      ["@markup.heading.markdown"] = { link = "RenderMarkdownHeading" },
-      ["@markup.quote.markdown"] = { fg = "$light_grey", fmt = "italic" },
-      RenderMarkdownHeading = { fg = "$fg", fmt = "bold" },
+      NormalFloat = { bg = "NONE" },
+      FloatBorder = { fg = c.lavender, bg = "NONE" },
+      NeoTreeFloatTitle = { fg = c.lavender },
+      NeoTreeTabInactive = { fg = "$grey", bg = "NONE" },
+      NeoTreeTabActive = { fg = "$fg", bg = "NONE" },
+      NeoTreeDirectoryName = { fg = c.blue },
+      NeoTreeDirectoryIcon = { fg = c.blue },
+      NeoTreeTabSeparatorInactive = { fg = "$grey", bg = "NONE" },
+      NeoTreeTabSeparatorActive = { fg = "$grey", bg = "NONE" },
     },
   },
   config = function(_, opts)

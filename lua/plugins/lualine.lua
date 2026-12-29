@@ -14,14 +14,14 @@ local function terminal()
 end
 
 local function badge(color)
-  return { fg = c.rail, bg = color, gui = "bold" }
+  return { fg = c.transperent, bg = color, gui = "bold" }
 end
 
 local theme = {
   normal = {
     a = badge(c.lavender),
     b = { fg = c.text, bg = c.raised },
-    c = { fg = c.muted, bg = c.rail },
+    c = { fg = c.muted, bg = c.transperent },
     z = { fg = c.lavender, bg = c.raised, gui = "bold" },
   },
   insert = { a = badge(c.green) },
