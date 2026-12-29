@@ -30,9 +30,15 @@ return function(buf)
 
   map("n", "<leader>ln", vim.lsp.buf.rename, lsp_opts("Rename symbol"))
   map({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, lsp_opts("Code action"))
-  map("n", "<leader>lf", function()
-    vim.lsp.buf.format({ async = true })
-  end, lsp_opts("Format buffer"))
+  map("n", "gy", vim.lsp.buf.type_definition, lsp_opts("Go to type definition"))
+  map("n", "<leader>li", vim.lsp.buf.incoming_calls, lsp_opts("Incoming calls"))
+  map("n", "<leader>lo", vim.lsp.buf.outgoing_calls, lsp_opts("Outgoing calls"))
+  map("n", "<leader>fS", function()
+    require("telescope.builtin").lsp_dynamic_workspace_symbols()
+  end, lsp_opts("Workspace symbols"))
+  if vim.tbl_contains({ "c", "cpp" }, vim.bo[buf].filetype) then
+    map("n", "<leader>lh", "<cmd>LspClangdSwitchSourceHeader<CR>", lsp_opts("Switch source/header"))
+  end
 
   map("n", "<leader>fs", function()
     require("telescope.builtin").lsp_document_symbols()

@@ -41,14 +41,33 @@ return {
       },
     })
 
+    vim.lsp.config("ruff", {
+      on_attach = function(client)
+        client.server_capabilities.hoverProvider = false
+      end,
+    })
     vim.lsp.config("pyright", {
+      root_markers = { "pyrightconfig.json", "pyproject.toml", ".venv", "venv", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
+      before_init = function(_, config)
+        local path = require("config.python").interpreter(config.root_dir or vim.fn.getcwd())
+        if path ~= "" then
+          config.settings.python.pythonPath = path
+        end
+        if vim.fn.executable("ruff") == 1 then
+          config.settings.python.analysis.diagnosticSeverityOverrides.reportUndefinedVariable = "none"
+        end
+      end,
       settings = {
         pyright = {
           disableOrganizeImports = true,
         },
         python = {
           analysis = {
-            typeCheckingMode = "strict",
+            typeCheckingMode = "basic",
+            diagnosticSeverityOverrides = {
+              reportMissingImports = "error",
+              reportUndefinedVariable = "error",
+            },
             autoSearchPaths = true,
             useLibraryCodeForTypes = true,
           },
@@ -56,14 +75,17 @@ return {
       },
     })
 
-    vim.lsp.config("clangd", {
-      cmd = {
-        "clangd",
-        "--query-driver=/usr/bin/arm-none-eabi-*",
-        "--background-index",
-        "--log=verbose",
-      },
-    })
+    local clangd = {
+      "clangd",
+      "--query-driver=/usr/bin/arm-none-eabi-gcc,/usr/bin/arm-none-eabi-g++",
+      "--background-index",
+      "--log=error",
+    }
+    local database = vim.env.NVIM_CLANGD_BUILD
+    if database and vim.fn.filereadable(database .. "/compile_commands.json") == 1 then
+      table.insert(clangd, "--compile-commands-dir=" .. vim.fn.fnamemodify(database, ":p"))
+    end
+    vim.lsp.config("clangd", { cmd = clangd })
 
     -- Keep grammar checking for prose and project documentation.
     vim.lsp.config("ltex", {
@@ -72,7 +94,7 @@ return {
 
     -- These two upstream configs construct their commands dynamically.
     local commands = { ts_ls = "typescript-language-server", csharp_ls = "csharp-ls" }
-    for _, name in ipairs({ "lua_ls", "pyright", "ruff", "ts_ls", "ltex", "clangd", "bashls", "csharp_ls", "qmlls" }) do
+    for _, name in ipairs({ "lua_ls", "pyright", "ruff", "ts_ls", "ltex", "clangd", "bashls", "csharp_ls", "qmlls", "dartls" }) do
       local config = vim.lsp.config[name]
       local cmd = commands[name] or (config and type(config.cmd) == "table" and config.cmd[1])
       if cmd and vim.fn.executable(cmd) == 1 then
