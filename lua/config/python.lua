@@ -9,28 +9,42 @@ function M.interpreter(root)
   return vim.fn.exepath("python3")
 end
 
-function M.debug()
-  local path = vim.fn.exepath("debugpy-adapter")
-  if path == "" then
-    path = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
-  end
-  if vim.fn.executable(path) == 0 then
-    path = M.interpreter(vim.fs.root(0, { ".venv", "venv", ".git" }) or vim.fn.getcwd())
-    if path == "" or vim.system({ path, "-c", "import debugpy" }):wait(1500).code ~= 0 then
-      return vim.notify("Install debugpy via Mason or the project venv", vim.log.levels.WARN)
-    end
-  end
+local function project_python()
+  return M.interpreter(vim.fs.root(0, { ".venv", "venv", ".git" }) or vim.fn.getcwd())
+end
+
+function M.setup()
+  local dap = require("dap")
   local python = require("dap-python")
-  python.setup(path, { include_configs = false })
-  python.resolve_python = function()
-    return M.interpreter(vim.fs.root(0, { ".venv", "venv", ".git" }) or vim.fn.getcwd())
+  python.resolve_python = project_python
+
+  python.setup("debugpy-adapter", { include_configs = false })
+  local resolve = dap.adapters.python
+
+  -- Resolve the adapter on each launch, including launch.json entries.
+  local function adapter(callback, config)
+    resolve(function(spec)
+      if spec.type == "executable" and vim.fn.executable(spec.command) == 0 then
+        local path = vim.fs.dirname(project_python()) .. "/debugpy-adapter"
+        if vim.fn.executable(path) == 0 then
+          return vim.notify("Install debugpy via Mason or the project venv", vim.log.levels.WARN)
+        end
+        spec.command = path
+      end
+      callback(spec)
+    end, config)
   end
+  dap.adapters.python = adapter
+  dap.adapters.debugpy = adapter
+end
+
+function M.debug()
   require("dap").run({
     type = "python",
     request = "launch",
     name = "Current Python file",
     program = vim.api.nvim_buf_get_name(0),
-    pythonPath = python.resolve_python(),
+    pythonPath = project_python(),
   })
 end
 

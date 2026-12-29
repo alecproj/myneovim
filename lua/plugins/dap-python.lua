@@ -1,5 +1,9 @@
 return {
   "mfussenegger/nvim-dap-python",
+  ft = "python",
+  config = function()
+    require("config.python").setup()
+  end,
   keys = {
     {
       "<leader>dp",
