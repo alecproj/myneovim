@@ -38,3 +38,17 @@ require("config.keymap_cheatsheet").setup()
 map("n", "<leader>/", function()
   require("config.keymap_cheatsheet").open()
 end, opts("Open keymap cheatsheet"))
+
+local function translate(from, to, prompt)
+  return function()
+    require("config.translate").translate(from, to, prompt)
+  end
+end
+
+map({ "n", "x" }, "<leader>ue", translate("ru", "en"), opts("Translate RU to EN"))
+map({ "n", "x" }, "<leader>ur", translate("en", "ru"), opts("Translate EN to RU"))
+map("n", "<leader>uE", translate("ru", "en", true), opts("Enter phrase RU to EN"))
+map("n", "<leader>uR", translate("en", "ru", true), opts("Enter phrase EN to RU"))
+map("n", "<leader>ux", function()
+  require("config.translate").cancel()
+end, opts("Cancel translation"))
